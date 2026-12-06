@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kübra Music Nota Defteri</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sakin, işe odaklı bir müzik defteri; araç açılır açılmaz kullanılır
+   IDEA: piyanonun kendisi — nota sehpasındaki beyaz kâğıt, altında siyah cila gövde, kırmızı keçe şerit, fildişi tuşlar
+   PICTURE: canlı porte (sol + fa anahtarı) ve gerçek kaydırılabilir klavye
+   COLOUR and TYPE: kâğıt beyazı, piyano siyahı, keçe kırmızısı; başlık Fraunces, arayüz Inter
+   LAYOUT: üstte başlık ve işlemler, ortada kayan nota kâğıdı, altta sabit klavye paneli */
+:root{color-scheme:light dark;--bg:light-dark(#e7e7e5,#19191a);--ink:light-dark(#141414,#ededed);--mut:light-dark(#5a5a5a,#a8a8a8);--line:light-dark(#cfcfcc,#38383a);--felt:#c8102e;--lac:#111;--key:#262626}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto;height:100dvh}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--felt);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding:10px max(3vw,12px) 8px;max-width:1240px;width:100%;margin:0 auto}
+.ttl{display:flex;gap:8px;align-items:center}
+.ttl input{flex:1;border:0;background:transparent;font:600 clamp(24px,5vw,34px)/1.1 Fraunces,Georgia,serif;padding:4px 0;border-bottom:2px solid transparent}
+.ttl input:focus{outline:none;border-bottom-color:var(--felt)}
+.acts{display:flex;gap:6px;overflow-x:auto;padding:6px 0 2px;scrollbar-width:none}
+.acts::-webkit-scrollbar{display:none}
+.acts button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--line);background:light-dark(#fff,#242426);font-weight:500;font-size:15px;white-space:nowrap}
+.acts .play{background:var(--felt);border-color:var(--felt);color:#fff}
+.help{width:40px;padding:0!important}
+.brand{font:600 13px/1 Inter,sans-serif;letter-spacing:.02em;color:var(--felt);display:flex;align-items:center;gap:6px;margin-bottom:2px}
+.brand::before{content:"";width:18px;height:3px;background:var(--felt);border-radius:2px}
+.smp{font-size:13px;color:var(--mut);margin:2px 0 0}
+</style>
+<header class="top">
+  <div class="brand">Kübra Music</div>
+  <div class="ttl">
+    <input id="title" aria-label="Parçanın adı" maxlength="60" placeholder="Parçanın adı">
+    <button class="help" id="helpB" aria-label="Nasıl kullanılır" style="min-height:40px;border-radius:20px;border:1.5px solid var(--line);background:transparent">?</button>
+  </div>
+  <div class="acts">
+    <button class="play" id="playB">▶ Çal</button>
+    <button id="setB">Ton ve ölçü</button>
+    <button id="saveB">Kaydet</button>
+    <button id="listB">Parçalarım</button>
+    <button id="shareB">Paylaş / İndir</button>
+    <button id="newB">Yeni</button>
+  </div>
+  <p class="smp" id="smp">Örnek parça açık. Kendi notanı yazmak için “Yeni”ye dokun.</p>
+</header>
+
+<style>
+.main{overflow:auto;padding:4px max(3vw,12px) 16px;-webkit-overflow-scrolling:touch}
+.paper{max-width:1240px;margin:0 auto;background:#fff;border-radius:6px;box-shadow:0 1px 0 rgba(0,0,0,.05),0 8px 24px -12px rgba(0,0,0,.35);padding:6px 4px;min-height:260px;color:#111}
+.paper svg{display:block}
+.load{padding:40px 16px;text-align:center;color:#666}
+#off{position:absolute;left:-20000px;top:0;width:1100px}
+</style>
+<main class="main" id="main">
+  <div class="paper" id="paper"><p class="load">Nota kâğıdı hazırlanıyor…</p></div>
+</main>
+<div id="off" aria-hidden="true"></div>
+
+<style>
+.dock{background:var(--lac);color:#eee;border-top:4px solid var(--felt);padding:8px 0 0}
+.row{display:flex;gap:6px;padding:0 max(3vw,10px) 8px;overflow-x:auto;scrollbar-width:none;max-width:1240px;margin:0 auto;align-items:center}
+.row::-webkit-scrollbar{display:none}
+.d{flex:none;min-height:44px;min-width:44px;padding:0 10px;border-radius:10px;border:0;background:var(--key);color:#eee;display:flex;align-items:center;justify-content:center;gap:5px;font-size:14px;font-weight:500}
+.d[aria-pressed=true]{background:var(--felt);color:#fff}
+.d:active{transform:translateY(1px)}
+.seg{display:flex;background:var(--key);border-radius:10px;padding:3px;flex:none}
+.seg .d{min-height:38px;background:transparent}
+.seg .d[aria-pressed=true]{background:#f4f2ec;color:#111}
+.sep{flex:none;width:1px;height:28px;background:#3a3a3a;margin:0 2px}
+.stat{font-size:13px;color:#b9b9b9;padding:0 max(3vw,10px) 6px;max-width:1240px;margin:0 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kbw{overflow-x:auto;background:#0a0a0a;padding:0 0 calc(6px + env(safe-area-inset-bottom));scrollbar-width:thin;scroll-behavior:smooth}
+.kb{position:relative;height:138px;margin:0 auto}
+.w,.b{position:absolute;top:0;border:0;padding:0}
+.w{width:41px;height:136px;background:linear-gradient(#f4f2ec,#fffefa 70%,#e6e3da);border-radius:0 0 6px 6px;color:#555;font-size:11px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px;box-shadow:inset 0 -4px 0 #d6d2c6}
+.w.c{color:#111;font-weight:600}
+.w.mid::after{content:"";position:absolute;top:8px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--felt)}
+.b{width:26px;height:86px;background:linear-gradient(#2a2a2a,#050505);border-radius:0 0 4px 4px;z-index:2;box-shadow:inset 0 -5px 0 #333}
+.w.on{background:#f3c6cd}.b.on{background:var(--felt)}
+</style>
+<footer class="dock">
+  <div class="row">
+    <div class="seg" role="group" aria-label="Porte">
+      <button class="d" id="stT" aria-pressed="true">Sağ el</button>
+      <button class="d" id="stB" aria-pressed="false">Sol el</button>
+    </div>
+    <span class="sep"></span>
+    <button class="d" id="prevB" aria-label="Önceki nota">‹</button>
+    <button class="d" id="nextB" aria-label="Sonraki nota">›</button>
+    <button class="d" id="endB">Sona</button>
+    <button class="d" id="delB">Sil</button>
+    <button class="d" id="undoB">Geri al</button>
+  </div>
+  <div class="row" id="durRow"></div>
+  <div class="stat" id="stat"></div>
+  <div class="kbw" id="kbw"><div class="kb" id="kb"></div></div>
+</footer>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.ov[hidden]{display:none}
+.sheet{background:light-dark(#fff,#222224);color:var(--ink);width:min(560px,100%);max-height:86dvh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 18px 24px}
+@media(min-width:700px){.ov{align-items:center}.sheet{border-radius:16px}}
+.sh-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.sh-h b{font:600 22px/1.2 Fraunces,Georgia,serif}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:transparent;font-weight:500}
+.btn.pri{background:var(--felt);border-color:var(--felt);color:#fff}
+.fld{display:grid;gap:4px;margin:0 0 14px;font-size:14px;color:var(--mut)}
+.fld select,.fld input{min-height:44px;font-size:16px;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;background:transparent;color:var(--ink)}
+.li{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li small{display:block;color:var(--mut)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0 12px}
+.prev{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;margin-top:6px}
+.note{font-size:14px;color:var(--mut);margin:6px 0}
+.sheet ol{padding-left:20px;margin:0}.sheet li{margin:0 0 8px}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;border:1px solid #333}
+.toast.on{opacity:1}
+</style>
+<div class="ov" id="ov" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dT">
+  <div class="sh-h"><b id="dT"></b><button class="btn" id="dX">Kapat</button></div>
+  <div id="dB"></div>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
+<input type="file" id="fileIn" accept=".json,application/json" hidden>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L=['c','d','e','f','g','a','b'],SEM=[0,2,4,5,7,9,11],SOL=['Do','Re','Mi','Fa','Sol','La','Si'];
+const KEYS=[{id:'C',n:'Do majör / La minör (işaretsiz)',a:{}},{id:'G',n:'Sol majör / Mi minör (1♯)',a:{f:1}},{id:'D',n:'Re majör / Si minör (2♯)',a:{f:1,c:1}},{id:'A',n:'La majör / Fa♯ minör (3♯)',a:{f:1,c:1,g:1}},{id:'F',n:'Fa majör / Re minör (1♭)',a:{b:-1}},{id:'Bb',n:'Si♭ majör / Sol minör (2♭)',a:{b:-1,e:-1}},{id:'Eb',n:'Mi♭ majör / Do minör (3♭)',a:{b:-1,e:-1,a:-1}}];
+const DUR={w:4,h:2,q:1,'8':.5,'16':.25},DN={w:'Birlik',h:'İkilik',q:'Dörtlük','8':'Sekizlik','16':'Onaltılık'};
+const REST={'4/4':['w',0],'3/4':['h',1],'2/4':['h',0],'6/8':['h',1]};
+const ACC='#c8102e',LS='pianoNota.v1';
+const nb=n=>DUR[n.d]*(n.dot?1.5:1);
+const sample=()=>{const q=(m,d='q',dot=0)=>({d,dot,r:false,k:[].concat(m),tie:false});return{id:'ornek',title:'Neşeye Övgü',key:'C',time:'4/4',tempo:96,minM:4,
+ t:[q(64),q(64),q(65),q(67),q(67),q(65),q(64),q(62),q(60),q(60),q(62),q(64),q(64,'q',1),q(62,'8'),q(62,'h')],
+ b:[q([48,55],'w'),q([43,50],'w'),q([48,55],'w'),q([43,50],'h'),q([43,50],'h')]}};
+const blank=()=>({id:'p'+Date.now(),title:'Yeni parça',key:'C',time:'4/4',tempo:90,minM:4,t:[],b:[]});
+
+let store={draft:null,list:[]};
+try{store=Object.assign(store,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
+let P=store.draft||sample();
+let cur={staff:'t',d:'q',dot:0},sel=null,chord=false,chordT=null,undo=[],play={t:-1,b:-1},hits=[],bands=[],ready=false,playing=false;
+const persist=()=>{store.draft=P;try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){}};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
+
+function spell(m,kid){
+  const ks=(KEYS.find(k=>k.id===kid)||KEYS[0]).a,sharp=!Object.values(ks).some(v=>v<0),c=[];
+  for(let i=0;i<7;i++)for(const d of[-1,0,1]){const r=m-SEM[i]-d;if((r%12+12)%12===0)c.push({i,d,o:r/12-1})}
+  const kd=i=>ks[L[i]]||0;
+  let p=c.find(x=>x.d===kd(x.i));if(p)return{...p,a:''};
+  p=c.find(x=>x.d===0);if(p)return{...p,a:'n'};
+  p=c.find(x=>x.d===(sharp?1:-1))||c[0];return{...p,a:p.d>0?'#':p.d<0?'b':'n'};
+}
+const mlen=()=>{const[n,d]=P.time.split('/').map(Number);return n*4/d};
+function split(list){const ml=mlen(),out=[];let pos=0;list.forEach((n,i)=>{const mi=Math.floor(pos/ml+1e-6);(out[mi]=out[mi]||[]).push(i);pos+=nb(n)});return{out,total:pos}}
+function ghosts(b){const r=[];for(const[d,v]of[['w',4],['h',2],['q',1],['8',.5],['16',.25],['32',.125]])while(b>=v-1e-6){r.push(d);b-=v}return r}
+
+/* ---------- nota çizimi ---------- */
+function render(host,o){
+  const VF=window.Vex.Flow;host.innerHTML='';
+  const ml=mlen(),T=split(P.t),B=split(P.b);
+  let M=o.edit?Math.max(P.minM||4,Math.floor(T.total/ml+1e-6)+1,Math.floor(B.total/ml+1e-6)+1):Math.max(1,Math.ceil(T.total/ml-1e-6),Math.ceil(B.total/ml-1e-6));
+  M=Math.max(M,T.out.length,B.out.length);
+  const per=o.per,rows=Math.ceil(M/per),top=o.title?96:4,RH=236,W=o.W,H=top+rows*RH;
+  const rd=new VF.Renderer(host,VF.Renderer.Backends.SVG);rd.resize(W,H);const ctx=rd.getContext();
+  const x0=22,avail=W-x0-6;
+  const modW=t=>{const s=new VF.Stave(0,0,400);s.addClef('treble').addKeySignature(P.key);if(t)s.addTimeSignature(P.time);return s.getNoteStartX()-s.getX()};
+  const mw=[modW(false),modW(true)],[nn,dd]=P.time.split('/').map(Number);
+  const sn={t:[],b:[]};if(o.edit){hits=[];bands=[]}
+  for(let r=0;r<rows;r++){
+    const rm=mw[r===0?1:0],base=(avail-rm)/per;let x=x0;const y=top+r*RH;
+    for(let c=0;c<per;c++){
+      const m=r*per+c;if(m>=M)break;
+      const w=c===0?base+rm:base,ts=new VF.Stave(x,y,w),bs=new VF.Stave(x,y+108,w);
+      if(c===0){ts.addClef('treble').addKeySignature(P.key);bs.addClef('bass').addKeySignature(P.key);if(r===0){ts.addTimeSignature(P.time);bs.addTimeSignature(P.time)}}
+      const last=m===M-1&&!o.edit;
+      if(last){ts.setEndBarType(VF.Barline.type.END);bs.setEndBarType(VF.Barline.type.END)}
+      ts.setContext(ctx).draw();bs.setContext(ctx).draw();
+      const T_=VF.StaveConnector.type;
+      if(c===0){new VF.StaveConnector(ts,bs).setType(T_.BRACE).setContext(ctx).draw();new VF.StaveConnector(ts,bs).setType(T_.SINGLE_LEFT).setContext(ctx).draw()}
+      new VF.StaveConnector(ts,bs).setType(last?T_.BOLD_DOUBLE_RIGHT:T_.SINGLE_RIGHT).setContext(ctx).draw();
+      if(o.edit&&c===0)bands.push({st:'t',yc:ts.getYForLine(2)},{st:'b',yc:bs.getYForLine(2)});
+      const mk=(st,list,idxs,stave)=>{
+        const clef=st==='t'?'treble':'bass',rk=st==='t'?'b/4':'d/3';
+        if(!idxs.length){const[d,dot]=REST[P.time];const n=new VF.StaveNote({clef,keys:[rk],duration:d+(dot?'d':'')+'r'});if(dot)VF.Dot.buildAndAttach([n],{all:true});if(o.edit)n.setStyle({fillStyle:'#c4c4c4',strokeStyle:'#c4c4c4'});return{arr:[n],real:[],beats:DUR[d]*(dot?1.5:1)}}
+        let beats=0;const arr=[],real=[];
+        idxs.forEach(i=>{const n=list[i];beats+=nb(n);let keys,acc=[];
+          if(n.r)keys=[rk];else{const sp=[...n.k].sort((a,b)=>a-b).map(q=>spell(q,P.key));keys=sp.map(s=>L[s.i]+'/'+s.o);acc=sp.map(s=>s.a)}
+          const v=new VF.StaveNote({clef,keys,duration:n.d+(n.dot?'d':'')+(n.r?'r':''),auto_stem:true});
+          acc.forEach((a,j)=>{if(a)v.addModifier(new VF.Accidental(a),j)});
+          if(n.dot)VF.Dot.buildAndAttach([v],{all:true});
+          if(o.edit&&((cur.staff===st&&sel===i)||play[st]===i))v.setStyle({fillStyle:ACC,strokeStyle:ACC});
+          arr.push(v);real.push([i,v]);sn[st][i]={v,row:r}});
+        return{arr,real,beats}};
+      const tt=mk('t',P.t,T.out[m]||[],ts),bb=mk('b',P.b,B.out[m]||[],bs);
+      const target=Math.max(ml,tt.beats,bb.beats);
+      for(const g of ghosts(target-tt.beats))tt.arr.push(new VF.GhostNote({duration:g}));
+      for(const g of ghosts(target-bb.beats))bb.arr.push(new VF.GhostNote({duration:g}));
+      tt.arr.forEach(n=>n.setStave(ts));bb.arr.forEach(n=>n.setStave(bs));
+      const tv=new VF.Voice({num_beats:nn,beat_value:dd}).setMode(VF.Voice.Mode.SOFT).addTickables(tt.arr);
+      const bv=new VF.Voice({num_beats:nn,beat_value:dd}).setMode(VF.Voice.Mode.SOFT).addTickables(bb.arr);
+      const beam=list=>{try{return VF.Beam.generateBeams(list.map(p=>p[1]),{groups:VF.Beam.getDefaultBeamGroups(P.time)})}catch(e){return[]}};
+      const tbm=beam(tt.real),bbm=beam(bb.real);
+      new VF.Formatter().joinVoices([tv]).joinVoices([bv]).format([tv,bv],Math.max(40,w-(ts.getNoteStartX()-x)-14));
+      tv.draw(ctx,ts);bv.draw(ctx,bs);
+      [...tbm,...bbm].forEach(b=>b.setContext(ctx).draw());
+      if(o.edit){
+        for(const[st,info,stv]of[['t',tt,ts],['b',bb,bs]])info.real.forEach(([i,v])=>hits.push({st,i,x:v.getAbsoluteX(),y1:stv.getYForLine(0)-40,y2:stv.getYForLine(4)+40}));
+        if(sel===null&&!playing){const S=cur.staff==='t'?T:B,stv=cur.staff==='t'?ts:bs,info=cur.staff==='t'?tt:bb;
+          if(Math.floor(S.total/ml+1e-6)===m){const lv=info.real.length?info.real[info.real.length-1][1]:null;
+            const cx=Math.min(lv?lv.getAbsoluteX()+30:stv.getNoteStartX()+4,x+w-6);
+            ctx.save();ctx.setFillStyle(ACC);ctx.fillRect(cx,stv.getYForLine(0)-8,3,stv.getYForLine(4)-stv.getYForLine(0)+16);ctx.restore()}}
+      }
+      x+=w;
+    }
+  }
+  for(const st of['t','b']){const list=P[st];list.forEach((n,i)=>{if(!n.tie||n.r)return;const a=sn[st][i];if(!a)return;
+    const nx=list[i+1],b=sn[st][i+1],ak=[...n.k].sort((p,q)=>p-q);let fi=[],li=[];
+    if(nx&&!nx.r){const bk=[...nx.k].sort((p,q)=>p-q);ak.forEach((m,j)=>{const q=bk.indexOf(m);if(q>=0){fi.push(j);li.push(q)}})}
+    if(!fi.length){fi=[0];li=[0]}
+    try{if(b&&b.row===a.row)new VF.StaveTie({first_note:a.v,last_note:b.v,first_indices:fi,last_indices:li}).setContext(ctx).draw();
+      else{new VF.StaveTie({first_note:a.v,first_indices:fi,last_indices:fi}).setContext(ctx).draw();if(b)new VF.StaveTie({last_note:b.v,first_indices:li,last_indices:li}).setContext(ctx).draw()}}catch(e){}})}
+  const svg=host.querySelector('svg');
+  if(o.title){const NS='http://www.w3.org/2000/svg',tx=(s,x,y,sz,anc,wt)=>{const t=document.createElementNS(NS,'text');t.setAttribute('x',x);t.setAttribute('y',y);t.setAttribute('font-family','Georgia, serif');t.setAttribute('font-size',sz);t.setAttribute('text-anchor',anc);t.setAttribute('font-weight',wt);t.setAttribute('fill','#111');t.textContent=s;svg.appendChild(t)};
+    tx(P.title||'Adsız parça',W/2,46,30,'middle','bold');tx('Tempo: '+P.tempo,x0,84,15,'start','normal');tx('Kübra Music',W-8,84,15,'end','bold')}
+  return{svg,W,H};
+}
+
+const paper=$('#paper');let lastW=0;
+function draw(){if(!ready)return;const W=Math.floor(paper.clientWidth-8);lastW=paper.clientWidth;
+  try{render(paper,{W,per:W<520?2:W<860?3:4,edit:true})}catch(e){paper.innerHTML='<p class="load">Bu nota çizilemedi. “Geri al” ile son adımı geri alabilirsin.</p>';console.error(e)}}
+const ro=new ResizeObserver(()=>{if(Math.abs(paper.clientWidth-lastW)>2){clearTimeout(ro._t);ro._t=setTimeout(draw,120)}});ro.observe(paper);
+
+paper.addEventListener('click',e=>{const svg=paper.querySelector('svg');if(!svg)return;const rc=svg.getBoundingClientRect(),sc=svg.width.baseVal.value/rc.width;
+  const sx=(e.clientX-rc.left)*sc,sy=(e.clientY-rc.top)*sc;let best=null,bd=1e9;
+  for(const h of hits){if(sy<h.y1||sy>h.y2)continue;const d=Math.abs(sx-h.x-6);if(d<bd){bd=d;best=h}}
+  if(best&&bd<26){cur.staff=best.st;sel=best.i;const n=P[cur.staff][sel];cur.d=n.d;cur.dot=n.dot}
+  else{let bb=null,dd=1e9;for(const b of bands){const d=Math.abs(sy-b.yc);if(d<dd){dd=d;bb=b}}if(bb)cur.staff=bb.st;sel=null}
+  chordT=null;draw();ui()});
+
+/* ---------- düzenleme ---------- */
+function mut(fn){undo.push(JSON.stringify(P));if(undo.length>80)undo.shift();fn();persist();draw();ui()}
+const list=()=>P[cur.staff];
+const target=()=>sel!==null?sel:(list().length?list().length-1:null);
+function press(m){
+  tone(m,audio().currentTime,.7);
+  if(chord){
+    if(chordT===null){
+      if(sel!==null){chordT=sel}else{mut(()=>list().push({d:cur.d,dot:cur.dot,r:false,k:[m],tie:false}));chordT=list().length-1;return}
+    }
+    mut(()=>{const n=list()[chordT];if(!n)return;if(n.r){n.r=false;n.k=[m];return}const j=n.k.indexOf(m);if(j<0)n.k.push(m);else if(n.k.length>1)n.k.splice(j,1)});return}
+  if(sel!==null)mut(()=>{const n=list()[sel];n.r=false;n.k=[m]});
+  else mut(()=>list().push({d:cur.d,dot:cur.dot,r:false,k:[m],tie:false}));
+}
+
+/* ---------- ses ---------- */
+let ac,master,oscs=[],timers=[];
+function audio(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();const cp=ac.createDynamicsCompressor();master=ac.createGain();master.gain.value=.55;master.connect(cp).connect(ac.destination)}if(ac.state==='suspended')ac.resume();return ac}
+function tone(m,t,d){if(!ac)return;const f=440*2**((m-69)/12),g=ac.createGain(),end=t+Math.max(d,.12);g.connect(master);
+  const o1=ac.createOscillator(),o2=ac.createOscillator(),g2=ac.createGain();o1.type='triangle';o2.type='sine';o1.frequency.value=f;o2.frequency.value=f*2;g2.gain.value=.25;
+  o1.connect(g);o2.connect(g2).connect(g);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.4,t+.008);g.gain.setTargetAtTime(.1,t+.01,.35);g.gain.setTargetAtTime(0,end,.06);
+  for(const o of[o1,o2]){o.start(t);o.stop(end+.5);oscs.push(o);o.onended=()=>{const k=oscs.indexOf(o);if(k>=0)oscs.splice(k,1)}}}
+function playAll(){
+  if(playing){stop();return}audio();const spb=60/P.tempo,t0=ac.currentTime+.15;playing=true;sel=null;let end=0;
+  for(const st of['t','b']){let pos=0;const ls=P[st];ls.forEach((n,i)=>{const b=nb(n),start=t0+pos*spb;
+    if(!n.r){const pv=ls[i-1];n.k.forEach(m=>{if(pv&&pv.tie&&!pv.r&&pv.k.includes(m))return;let tot=b,j=i;while(ls[j].tie&&ls[j+1]&&!ls[j+1].r&&ls[j+1].k.includes(m)){j++;tot+=nb(ls[j])}tone(m,start,tot*spb*.95)})}
+    timers.push(setTimeout(()=>{play[st]=i;draw()},(start-ac.currentTime)*1000));pos+=b});end=Math.max(end,pos)}
+  timers.push(setTimeout(stop,(t0-ac.currentTime+end*spb)*1000+400));ui()}
+function stop(){timers.forEach(clearTimeout);timers=[];oscs.slice().forEach(o=>{try{o.stop()}catch(e){}});playing=false;play={t:-1,b:-1};draw();ui()}
+
+/* ---------- arayüz ---------- */
+const ic=d=>{const open=d==='w'||d==='h';let s=`<svg viewBox="0 0 20 28" width="16" height="22" aria-hidden="true"><ellipse cx="8" cy="22" rx="5.4" ry="3.9" transform="rotate(-20 8 22)" fill="${open?'none':'currentColor'}" stroke="currentColor" stroke-width="1.8"/>`;
+  if(d!=='w')s+='<path d="M13 21V3" stroke="currentColor" stroke-width="1.6"/>';const f=d==='8'?1:d==='16'?2:0;for(let k=0;k<f;k++)s+=`<path d="M13 ${3+k*6}c1 4 6 5 4 11" fill="none" stroke="currentColor" stroke-width="1.6"/>`;return s+'</svg>'};
+$('#durRow').innerHTML=Object.keys(DUR).map(d=>`<button class="d" data-d="${d}" aria-pressed="false">${ic(d)}${DN[d]}</button>`).join('')+
+ '<span class="sep"></span><button class="d" id="dotB" aria-pressed="false">Noktalı</button><button class="d" id="restB">Sus</button><button class="d" id="chordB" aria-pressed="false">Akor</button><button class="d" id="tieB" aria-pressed="false">Bağ</button>';
+function ui(){
+  $('#title').value!==P.title&&document.activeElement!==$('#title')&&($('#title').value=P.title);
+  $('#stT').setAttribute('aria-pressed',cur.staff==='t');$('#stB').setAttribute('aria-pressed',cur.staff==='b');
+  document.querySelectorAll('[data-d]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===cur.d));
+  $('#dotB').setAttribute('aria-pressed',!!cur.dot);$('#chordB').setAttribute('aria-pressed',chord);
+  const tg=target(),tn=tg!==null?list()[tg]:null;$('#tieB').setAttribute('aria-pressed',!!(tn&&tn.tie));
+  $('#playB').textContent=playing?'■ Durdur':'▶ Çal';
+  $('#undoB').disabled=!undo.length;$('#undoB').style.opacity=undo.length?1:.45;
+  $('#smp').hidden=P.id!=='ornek';
+  const el=cur.staff==='t'?'Sağ el':'Sol el';
+  $('#stat').textContent=`${el} · ${sel!==null?(sel+1)+'. nota seçili (tuşa basınca değişir)':'sona ekleniyor'} · ${DN[cur.d]}${cur.dot?' noktalı':''}${chord?' · akor açık: bastığın tuşlar birlikte yazılır':''}`;
+}
+function setStaff(s){if(cur.staff!==s){cur.staff=s;sel=null;chordT=null}scrollKb();draw();ui()}
+$('#stT').onclick=()=>setStaff('t');$('#stB').onclick=()=>setStaff('b');
+$('#durRow').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;cur.d=b.dataset.d;if(sel!==null)mut(()=>{list()[sel].d=cur.d});else ui()});
+$('#dotB').onclick=()=>{cur.dot=cur.dot?0:1;if(sel!==null)mut(()=>{list()[sel].dot=cur.dot});else ui()};
+$('#restB').onclick=()=>{chordT=null;if(sel!==null)mut(()=>{const n=list()[sel];n.r=true;n.tie=false});else mut(()=>list().push({d:cur.d,dot:cur.dot,r:true,k:[],tie:false}))};
+$('#chordB').onclick=()=>{chord=!chord;chordT=null;ui();if(chord)toast('Akor açık: tuşlara bas, sonra Akor’u kapat')};
+$('#tieB').onclick=()=>{const t=target();if(t===null)return toast('Önce bir nota yaz');mut(()=>{const n=list()[t];if(!n.r)n.tie=!n.tie})};
+$('#delB').onclick=()=>{const l=list();if(!l.length)return;chordT=null;mut(()=>{if(sel!==null){l.splice(sel,1);if(!l.length)sel=null;else if(sel>=l.length)sel=l.length-1}else l.pop()})};
+$('#undoB').onclick=()=>{if(!undo.length)return;P=JSON.parse(undo.pop());sel=null;chordT=null;persist();draw();ui()};
+$('#prevB').onclick=()=>{const l=list();if(!l.length)return;sel=sel===null?l.length-1:Math.max(0,sel-1);const n=l[sel];cur.d=n.d;cur.dot=n.dot;chordT=null;draw();ui()};
+$('#nextB').onclick=()=>{const l=list();if(sel===null)return;sel=sel<l.length-1?sel+1:null;if(sel!==null){cur.d=l[sel].d;cur.dot=l[sel].dot}chordT=null;draw();ui()};
+$('#endB').onclick=()=>{sel=null;chordT=null;draw();ui()};
+$('#title').addEventListener('input',e=>{P.title=e.target.value;persist()});
+$('#playB').onclick=playAll;
+
+/* klavye */
+const LO=36,HI=84,KW=42,isW=m=>[0,2,4,5,7,9,11].includes(m%12),kb=$('#kb'),kbw=$('#kbw');
+{let h='',wi=0;const pos={};for(let m=LO;m<=HI;m++)if(isW(m)){pos[m]=wi;const li=SEM.indexOf(m%12),c=li===0;h+=`<button class="w${c?' c':''}${m===60?' mid':''}" data-m="${m}" style="left:${wi*KW}px" aria-label="${SOL[li]}${Math.floor(m/12)-1}">${c?'Do'+(Math.floor(m/12)-1):SOL[li]}</button>`;wi++}
+ for(let m=LO;m<=HI;m++)if(!isW(m))h+=`<button class="b" data-m="${m}" style="left:${(pos[m-1]+1)*KW-13}px" aria-label="${SOL[SEM.indexOf((m-1)%12)]} diyez"></button>`;
+ kb.innerHTML=h;kb.style.width=wi*KW+'px'}
+kb.addEventListener('click',e=>{const k=e.target.closest('[data-m]');if(!k)return;press(+k.dataset.m);k.classList.add('on');setTimeout(()=>k.classList.remove('on'),170)});
+function scrollKb(){const start=cur.staff==='t'?60:43;let wi=0;for(let m=LO;m<start;m++)if(isW(m))wi++;const vis=kbw.clientWidth,kw=kb.offsetWidth;kbw.scrollLeft=Math.max(0,Math.min(kw-vis,wi*KW-(vis>700?KW*3:4)))}
+
+/* ---------- pencereler ---------- */
+const ov=$('#ov');
+function dlg(t,html){$('#dT').textContent=t;$('#dB').innerHTML=html;ov.hidden=false;$('#dX').focus()}
+const close=()=>{ov.hidden=true;$('#dB').innerHTML=''};
+$('#dX').onclick=close;ov.addEventListener('click',e=>{if(e.target===ov)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close()});
+
+$('#helpB').onclick=()=>dlg('Nasıl kullanılır',`<ol>
+<li><b>Sağ el / Sol el</b> ile yazacağın porteyi seç (üst porte sol anahtarı, alt porte fa anahtarı).</li>
+<li>Nota süresini seç (<b>Dörtlük</b>, <b>Sekizlik</b>…). Gerekirse <b>Noktalı</b>’yı aç.</li>
+<li>Klavyede tuşa bas: nota portenin sonuna eklenir, ölçüler kendiliğinden ilerler. Klavyeyi sağa sola kaydırabilirsin; kırmızı nokta orta Do’dur.</li>
+<li><b>Akor</b>: aç, birlikte çalınacak tuşlara bas, sonra kapat.</li>
+<li><b>Sus</b> seçili sürede es ekler. <b>Bağ</b> son notayı bir sonrakine bağlar.</li>
+<li>Düzeltmek için notaya dokun (kırmızı olur): tuşa basınca sesi, süre düğmesine basınca süresi değişir. <b>Sona</b> ile yazmaya devam et.</li>
+<li>Siyah tuşlar tona göre doğru yazılır: Sol majörde Fa♯ işaretsiz, Fa ise natürel işaretiyle görünür.</li>
+<li>Yazdıkların bu telefonda otomatik saklanır. <b>Kaydet</b> ile “Parçalarım”a ekle, <b>Paylaş / İndir</b> ile resim veya PDF al.</li></ol>`);
+
+$('#setB').onclick=()=>{dlg('Ton ve ölçü',`<label class="fld">Ton (donanım)<select id="sK">${KEYS.map(k=>`<option value="${k.id}"${k.id===P.key?' selected':''}>${k.n}</option>`).join('')}</select></label>
+<label class="fld">Ölçü<select id="sT">${['4/4','3/4','2/4','6/8'].map(t=>`<option${t===P.time?' selected':''}>${t}</option>`).join('')}</select></label>
+<label class="fld">Tempo (dakikada dörtlük): <b id="tv">${P.tempo}</b><input id="sP" type="range" min="40" max="200" step="2" value="${P.tempo}"></label>
+<label class="fld">En az ölçü sayısı<select id="sM">${[2,4,8,12,16].map(n=>`<option${n===(P.minM||4)?' selected':''}>${n}</option>`).join('')}</select></label>
+<button class="btn pri" id="sOk">Uygula</button>`);
+  $('#sP').oninput=e=>$('#tv').textContent=e.target.value;
+  $('#sOk').onclick=()=>{const k=$('#sK').value,t=$('#sT').value,p=+$('#sP').value,mm=+$('#sM').value;mut(()=>{P.key=k;P.time=t;P.tempo=p;P.minM=mm});close()}};
+
+function saveCur(){const copy=JSON.parse(JSON.stringify(P));if(copy.id==='ornek'){copy.id='p'+Date.now();P.id=copy.id}
+  const i=store.list.findIndex(x=>x.id===copy.id),rec={id:copy.id,title:copy.title||'Adsız parça',date:Date.now(),data:copy};
+  if(i>=0)store.list[i]=rec;else store.list.unshift(rec);persist();ui();toast('“'+rec.title+'” kaydedildi')}
+$('#saveB').onclick=saveCur;
+function showList(){const L_=store.list;dlg('Parçalarım',(L_.length?L_.map(x=>`<div class="li"><span>${esc(x.title)}<small>${new Date(x.date).toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short'})}</small></span><button class="btn" data-o="${esc(x.id)}">Aç</button><button class="btn" data-x="${esc(x.id)}">Sil</button></div>`).join(''):'<p class="note">Henüz kayıtlı parça yok. Yazdıktan sonra “Kaydet”e dokun.</p>')+'<p class="note">Kayıtlar bu telefonun tarayıcısında durur. Başka cihaza taşımak için Paylaş’tan “Nota dosyası” indir.</p>');
+  $('#dB').onclick=e=>{const o=e.target.closest('[data-o]'),x=e.target.closest('[data-x]');
+    if(o){const r=store.list.find(z=>z.id===o.dataset.o);if(r){undo.push(JSON.stringify(P));P=JSON.parse(JSON.stringify(r.data));sel=null;persist();draw();ui();close()}}
+    if(x){if(x.dataset.c){store.list=store.list.filter(z=>z.id!==x.dataset.x);persist();showList()}else{x.dataset.c=1;x.textContent='Emin misin?'}}}}
+$('#listB').onclick=showList;
+$('#newB').onclick=()=>{dlg('Yeni parça',`<p class="note">Şu anki parça boş bir sayfayla değişecek. Saklamak istersen önce kaydet.</p><div class="grid2"><button class="btn" id="nS">Kaydet ve yeni aç</button><button class="btn pri" id="nN">Yeni boş sayfa</button></div>`);
+  const go=()=>{undo.push(JSON.stringify(P));P=blank();sel=null;chordT=null;cur.staff='t';persist();draw();ui();scrollKb();close();$('#title').select()};
+  $('#nS').onclick=()=>{saveCur();go()};$('#nN').onclick=go};
+
+/* ---------- dışa aktarma ---------- */
+let DL=null;const getDL=async()=>{if(DL)return DL;try{if(window.claude&&claude.use)DL=await claude.use('downloads')}catch(e){}return DL};setTimeout(getDL,50);
+const fname=ext=>((P.title||'nota').replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'nota')+'.'+ext;
+async function toCanvas(){const host=$('#off'),r=render(host,{W:1100,per:4,edit:false,title:true});
+  const xml=new XMLSerializer().serializeToString(r.svg),img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);await img.decode();
+  const s=2,c=document.createElement('canvas');c.width=r.W*s;c.height=r.H*s;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);host.innerHTML='';return{c,W:r.W,H:r.H}}
+const blobOf=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q));
+async function save(name,data){const d=await getDL();
+  if(d){try{await d.save({filename:name,data});toast('Hazır: '+name)}catch(e){const c=e&&e.code;toast(c==='declined'?'İndirme iptal edildi':c==='host_unavailable'?'Bu uygulama dosya kaydedemiyor; sayfayı tarayıcıda aç':'İndirilemedi, tekrar dene')}return}
+  const type=name.endsWith('.png')?'image/png':name.endsWith('.pdf')?'application/pdf':'application/json',blob=data instanceof Blob?data:new Blob([data],{type});
+  try{const file=new File([blob],name,{type});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('İndirildi: '+name)}
+const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+async function pdf(){
+  if(!window.jspdf)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  const{c,W,H}=await toCanvas(),doc=new window.jspdf.jsPDF({unit:'pt',format:'a4'}),pw=595.28,ph=841.89,mg=28,sc=(pw-2*mg)/W,cap=(ph-2*mg)/sc,top=96,RH=236;
+  let y=0,first=true;while(y<H-1){let end=y===0?top:y;while(end+RH<=y+cap+.5&&end<H)end+=RH;if(end<=y)end=Math.min(H,y+cap);
+    const h=end-y,p=document.createElement('canvas');p.width=c.width;p.height=Math.round(h*2);p.getContext('2d').drawImage(c,0,y*2,c.width,h*2,0,0,c.width,h*2);
+    if(!first)doc.addPage();first=false;doc.addImage(p.toDataURL('image/jpeg',.93),'JPEG',mg,mg,W*sc,h*sc);y=end}
+  return doc.output('arraybuffer')}
+$('#shareB').onclick=async()=>{
+  dlg('Paylaş / İndir',`<p class="note">Resmi WhatsApp’tan öğrencine gönderebilirsin. PDF yazdırmak için uygundur. “Nota dosyası” ise parçayı bu sayfada yeniden açıp düzenlemeye ve dinlemeye yarar.</p>
+<div class="grid2"><button class="btn pri" id="xP">Resim (PNG)</button><button class="btn" id="xD">PDF</button><button class="btn" id="xJ">Nota dosyası</button><button class="btn" id="xO">Nota dosyası aç</button></div>
+<p class="note" id="xN"></p><img class="prev" id="xI" alt="Notanın önizlemesi">`);
+  $('#xN').textContent='Butona basınca telefonun paylaş menüsü açılır; oradan WhatsApp’ı seçebilirsin. Açılmazsa dosya indirilir. Aşağıdaki görsele basılı tutarak da kaydedebilirsin.';
+  try{const{c}=await toCanvas();const u=URL.createObjectURL(await blobOf(c,'image/png'));if($('#xI'))$('#xI').src=u}catch(e){$('#xN').textContent='Önizleme hazırlanamadı.'}
+  const busy=async(b,fn)=>{const t=b.textContent;b.disabled=true;b.textContent='Hazırlanıyor…';try{await fn()}catch(e){toast('Bir sorun oldu, tekrar dene')}b.disabled=false;b.textContent=t};
+  $('#xP').onclick=e=>busy(e.target,async()=>{const{c}=await toCanvas();await save(fname('png'),await blobOf(c,'image/png'))});
+  $('#xD').onclick=e=>busy(e.target,async()=>save(fname('pdf'),await pdf()));
+  $('#xJ').onclick=e=>busy(e.target,async()=>save(fname('json'),JSON.stringify({app:'piyano-nota',v:1,piece:P})));
+  $('#xO').onclick=()=>$('#fileIn').click()};
+$('#fileIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const j=JSON.parse(await f.text()),p=j.piece||j;if(!Array.isArray(p.t)||!Array.isArray(p.b))throw 0;
+    const ok=n=>n&&DUR[n.d]&&Array.isArray(n.k)&&n.k.every(m=>Number.isInteger(m)&&m>=21&&m<=108);if(!p.t.every(ok)||!p.b.every(ok))throw 0;
+    mut(()=>{P={id:'p'+Date.now(),title:String(p.title||'Adsız parça').slice(0,60),key:KEYS.some(k=>k.id===p.key)?p.key:'C',time:REST[p.time]?p.time:'4/4',tempo:Math.min(200,Math.max(40,+p.tempo||90)),minM:4,
+      t:p.t.map(n=>({d:n.d,dot:n.dot?1:0,r:!!n.r,k:n.k,tie:!!n.tie})),b:p.b.map(n=>({d:n.d,dot:n.dot?1:0,r:!!n.r,k:n.k,tie:!!n.tie}))}});sel=null;close();toast('Parça açıldı')}
+  catch(err){toast('Bu dosya okunamadı')}};
+
+/* ---------- başlat ---------- */
+ui();requestAnimationFrame(scrollKb);
+(async()=>{const srcs=['https://cdn.jsdelivr.net/npm/vexflow@4.2.2/build/cjs/vexflow.js','https://unpkg.com/vexflow@4.2.2/build/cjs/vexflow.js'];
+  for(const s of srcs){if(window.Vex&&window.Vex.Flow)break;try{await loadScript(s)}catch(e){}}
+  if(!(window.Vex&&window.Vex.Flow)){paper.innerHTML='<p class="load">Nota motoru yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.</p>';return}
+  ready=true;draw()})();
+}
+</script>
+</body>
+</html>
