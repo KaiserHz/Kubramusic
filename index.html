@@ -2,23 +2,33 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Kübra Music Nota Defteri</title>
+<meta name="theme-color" content="#121212">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kübra Music">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: sakin, işe odaklı bir müzik defteri; araç açılır açılmaz kullanılır
+/* VOICE: sakin ve sade bir müzik defteri; araç açılır açılmaz kullanılır
    IDEA: piyanonun kendisi — nota sehpasındaki beyaz kâğıt, altında siyah cila gövde, kırmızı keçe şerit, fildişi tuşlar
    PICTURE: canlı porte (sol + fa anahtarı) ve gerçek kaydırılabilir klavye
    COLOUR and TYPE: kâğıt beyazı, piyano siyahı, keçe kırmızısı; başlık Fraunces, arayüz Inter
-   LAYOUT: üstte başlık ve işlemler, ortada kayan nota kâğıdı, altta sabit klavye paneli */
+   LAYOUT: üstte başlık ve 4 düğme, ortada nota kâğıdı (isteğe bağlı fotoğraf), altta tek bakışta görülen düğmeler ve klavye */
 :root{color-scheme:light dark;--bg:light-dark(#e7e7e5,#19191a);--ink:light-dark(#141414,#ededed);--mut:light-dark(#5a5a5a,#a8a8a8);--line:light-dark(#cfcfcc,#38383a);--felt:#c8102e;--lac:#111;--key:#262626}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto;height:100dvh}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto;height:100dvh;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,select{-webkit-user-select:text;user-select:text}
 button,select,input{font:inherit;color:inherit}
-button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--felt);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -26,84 +36,94 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 <body>
 
 <style>
-.top{padding:10px max(3vw,12px) 8px;max-width:1240px;width:100%;margin:0 auto}
-.ttl{display:flex;gap:8px;align-items:center}
-.ttl input{flex:1;border:0;background:transparent;font:600 clamp(24px,5vw,34px)/1.1 Fraunces,Georgia,serif;padding:4px 0;border-bottom:2px solid transparent}
-.ttl input:focus{outline:none;border-bottom-color:var(--felt)}
-.acts{display:flex;gap:6px;overflow-x:auto;padding:6px 0 2px;scrollbar-width:none}
-.acts::-webkit-scrollbar{display:none}
-.acts button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--line);background:light-dark(#fff,#242426);font-weight:500;font-size:15px;white-space:nowrap}
-.acts .play{background:var(--felt);border-color:var(--felt);color:#fff}
-.help{width:40px;padding:0!important}
-.brand{font:600 13px/1 Inter,sans-serif;letter-spacing:.02em;color:var(--felt);display:flex;align-items:center;gap:6px;margin-bottom:2px}
+.top{padding:calc(8px + env(safe-area-inset-top)) max(3vw,12px) 8px;max-width:1240px;width:100%;margin:0 auto}
+.brand{font:600 13px/1 Inter,sans-serif;color:var(--felt);display:flex;align-items:center;gap:6px;margin-bottom:2px}
 .brand::before{content:"";width:18px;height:3px;background:var(--felt);border-radius:2px}
-.smp{font-size:13px;color:var(--mut);margin:2px 0 0}
+.ttl input{width:100%;border:0;background:transparent;font:600 clamp(24px,6vw,34px)/1.15 Fraunces,Georgia,serif;padding:2px 0;border-bottom:2px solid transparent;border-radius:0}
+.ttl input:focus{outline:none;border-bottom-color:var(--felt)}
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding-top:6px}
+.acts button{min-height:44px;padding:0 6px;border-radius:12px;border:1.5px solid var(--line);background:light-dark(#fff,#242426);font-weight:600;font-size:15px;white-space:nowrap}
+.acts .play{background:var(--felt);border-color:var(--felt);color:#fff}
+.inst{display:flex;gap:10px;align-items:center;margin-top:8px;padding:8px 10px 8px 12px;border-radius:12px;background:light-dark(#fff,#242426);border:1.5px solid var(--felt);font-size:14px}
+.inst[hidden]{display:none}
+.inst span{flex:1}
+.inst button{min-height:36px;border-radius:9px;border:0;padding:0 12px;font-weight:600}
+.inst .y{background:var(--felt);color:#fff}.inst .n{background:transparent;color:var(--mut)}
+.smp{font-size:13px;color:var(--mut);margin:4px 0 0}
 </style>
 <header class="top">
   <div class="brand">Kübra Music</div>
-  <div class="ttl">
-    <input id="title" aria-label="Parçanın adı" maxlength="60" placeholder="Parçanın adı">
-    <button class="help" id="helpB" aria-label="Nasıl kullanılır" style="min-height:40px;border-radius:20px;border:1.5px solid var(--line);background:transparent">?</button>
-  </div>
+  <div class="ttl"><input id="title" aria-label="Parçanın adı" maxlength="60" placeholder="Parçanın adı"></div>
   <div class="acts">
     <button class="play" id="playB">▶ Çal</button>
-    <button id="setB">Ton ve ölçü</button>
-    <button id="saveB">Kaydet</button>
-    <button id="listB">Parçalarım</button>
-    <button id="shareB">Paylaş / İndir</button>
-    <button id="newB">Yeni</button>
+    <button id="photoB">Fotoğraf</button>
+    <button id="shareB">Gönder</button>
+    <button id="menuB">Menü</button>
   </div>
-  <p class="smp" id="smp">Örnek parça açık. Kendi notanı yazmak için “Yeni”ye dokun.</p>
+  <div class="inst" id="inst" hidden><span>Bunu telefona uygulama olarak ekle</span><button class="y" id="instY">Nasıl?</button><button class="n" id="instN" aria-label="Kapat">Sonra</button></div>
+  <p class="smp" id="smp">Bu bir örnek parça. Kendi notanı yazmak için Menü → Yeni parça.</p>
 </header>
 
 <style>
 .main{overflow:auto;padding:4px max(3vw,12px) 16px;-webkit-overflow-scrolling:touch}
-.paper{max-width:1240px;margin:0 auto;background:#fff;border-radius:6px;box-shadow:0 1px 0 rgba(0,0,0,.05),0 8px 24px -12px rgba(0,0,0,.35);padding:6px 4px;min-height:260px;color:#111}
+.ph{position:sticky;top:0;z-index:3;max-width:1240px;margin:0 auto 8px;background:light-dark(#fff,#242426);border-radius:10px;border:1.5px solid var(--line);overflow:hidden}
+.ph[hidden]{display:none}
+.phbar{display:flex;gap:6px;align-items:center;padding:6px}
+.phbar b{flex:1;font-size:14px;padding-left:6px}
+.phbar button{min-width:40px;min-height:38px;border-radius:9px;border:1.5px solid var(--line);background:transparent;font-weight:600;padding:0 10px}
+.phv{max-height:34vh;overflow:auto;background:#fff;touch-action:pan-x pan-y}
+.phv img{display:block;width:100%;max-width:none}
+.paper{max-width:1240px;margin:0 auto;background:#fff;border-radius:8px;box-shadow:0 1px 0 rgba(0,0,0,.05),0 8px 24px -12px rgba(0,0,0,.35);padding:6px 4px;min-height:260px;color:#111}
 .paper svg{display:block}
 .load{padding:40px 16px;text-align:center;color:#666}
 #off{position:absolute;left:-20000px;top:0;width:1100px}
 </style>
 <main class="main" id="main">
+  <section class="ph" id="ph" hidden aria-label="Kitaptaki nota fotoğrafı">
+    <div class="phbar"><b>Fotoğraf</b><button id="zOut" aria-label="Küçült">−</button><button id="zIn" aria-label="Büyüt">+</button><button id="phHide">Gizle</button></div>
+    <div class="phv" id="phv"><img id="phI" alt="Eklenen nota fotoğrafı"></div>
+  </section>
   <div class="paper" id="paper"><p class="load">Nota kâğıdı hazırlanıyor…</p></div>
 </main>
 <div id="off" aria-hidden="true"></div>
 
 <style>
 .dock{background:var(--lac);color:#eee;border-top:4px solid var(--felt);padding:8px 0 0}
-.row{display:flex;gap:6px;padding:0 max(3vw,10px) 8px;overflow-x:auto;scrollbar-width:none;max-width:1240px;margin:0 auto;align-items:center}
-.row::-webkit-scrollbar{display:none}
-.d{flex:none;min-height:44px;min-width:44px;padding:0 10px;border-radius:10px;border:0;background:var(--key);color:#eee;display:flex;align-items:center;justify-content:center;gap:5px;font-size:14px;font-weight:500}
+.g{display:grid;gap:6px;padding:0 max(3vw,10px) 7px;max-width:760px;margin:0 auto}
+.g2{grid-template-columns:1fr 1fr}.g6{grid-template-columns:repeat(6,minmax(0,1fr))}.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.d{min-height:46px;padding:0 4px;border-radius:10px;border:0;background:var(--key);color:#eee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:12.5px;font-weight:500;line-height:1.1}
+.d.big{font-size:16px;font-weight:600;flex-direction:row}
 .d[aria-pressed=true]{background:var(--felt);color:#fff}
-.d:active{transform:translateY(1px)}
-.seg{display:flex;background:var(--key);border-radius:10px;padding:3px;flex:none}
-.seg .d{min-height:38px;background:transparent}
-.seg .d[aria-pressed=true]{background:#f4f2ec;color:#111}
-.sep{flex:none;width:1px;height:28px;background:#3a3a3a;margin:0 2px}
-.stat{font-size:13px;color:#b9b9b9;padding:0 max(3vw,10px) 6px;max-width:1240px;margin:0 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kbw{overflow-x:auto;background:#0a0a0a;padding:0 0 calc(6px + env(safe-area-inset-bottom));scrollbar-width:thin;scroll-behavior:smooth}
-.kb{position:relative;height:138px;margin:0 auto}
-.w,.b{position:absolute;top:0;border:0;padding:0}
-.w{width:41px;height:136px;background:linear-gradient(#f4f2ec,#fffefa 70%,#e6e3da);border-radius:0 0 6px 6px;color:#555;font-size:11px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px;box-shadow:inset 0 -4px 0 #d6d2c6}
+.d.big[aria-pressed=true]{background:#f4f2ec;color:#111}
+.d:active{opacity:.8}
+.d:disabled{opacity:.4}
+.stat{display:flex;align-items:center;gap:8px;font-size:13.5px;color:#cfcfcf;padding:0 max(3vw,10px) 7px;max-width:760px;margin:0 auto;min-height:30px}
+.stat span{flex:1}
+.stat button{min-height:32px;border-radius:8px;border:0;background:#f4f2ec;color:#111;font-weight:600;padding:0 14px}
+.stat button[hidden]{display:none}
+.kbw{overflow-x:auto;background:#0a0a0a;padding:0 0 calc(6px + env(safe-area-inset-bottom));touch-action:pan-x;scrollbar-width:thin}
+.kb{position:relative;height:128px;margin:0 auto}
+.w,.b{position:absolute;top:0;border:0;padding:0;touch-action:pan-x}
+.w{width:41px;height:126px;background:linear-gradient(#f4f2ec,#fffefa 70%,#e6e3da);border-radius:0 0 6px 6px;color:#555;font-size:11px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px;box-shadow:inset 0 -4px 0 #d6d2c6}
 .w.c{color:#111;font-weight:600}
 .w.mid::after{content:"";position:absolute;top:8px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--felt)}
-.b{width:26px;height:86px;background:linear-gradient(#2a2a2a,#050505);border-radius:0 0 4px 4px;z-index:2;box-shadow:inset 0 -5px 0 #333}
+.b{width:26px;height:80px;background:linear-gradient(#2a2a2a,#050505);border-radius:0 0 4px 4px;z-index:2;box-shadow:inset 0 -5px 0 #333}
 .w.on{background:#f3c6cd}.b.on{background:var(--felt)}
 </style>
 <footer class="dock">
-  <div class="row">
-    <div class="seg" role="group" aria-label="Porte">
-      <button class="d" id="stT" aria-pressed="true">Sağ el</button>
-      <button class="d" id="stB" aria-pressed="false">Sol el</button>
-    </div>
-    <span class="sep"></span>
-    <button class="d" id="prevB" aria-label="Önceki nota">‹</button>
-    <button class="d" id="nextB" aria-label="Sonraki nota">›</button>
-    <button class="d" id="endB">Sona</button>
+  <div class="g g2" role="group" aria-label="Hangi el">
+    <button class="d big" id="stT" aria-pressed="true">Sağ el (üst)</button>
+    <button class="d big" id="stB" aria-pressed="false">Sol el (alt)</button>
+  </div>
+  <div class="g g6" id="durRow"></div>
+  <div class="g g5">
+    <button class="d" id="restB">Es</button>
+    <button class="d" id="chordB" aria-pressed="false">Akor</button>
+    <button class="d" id="tieB" aria-pressed="false">Bağ</button>
     <button class="d" id="delB">Sil</button>
     <button class="d" id="undoB">Geri al</button>
   </div>
-  <div class="row" id="durRow"></div>
-  <div class="stat" id="stat"></div>
+  <div class="stat"><span id="stat"></span><button id="doneB" hidden>Bitti</button></div>
   <div class="kbw" id="kbw"><div class="kb" id="kb"></div></div>
 </footer>
 
@@ -141,7 +161,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const L=['c','d','e','f','g','a','b'],SEM=[0,2,4,5,7,9,11],SOL=['Do','Re','Mi','Fa','Sol','La','Si'];
 const KEYS=[{id:'C',n:'Do majör / La minör (işaretsiz)',a:{}},{id:'G',n:'Sol majör / Mi minör (1♯)',a:{f:1}},{id:'D',n:'Re majör / Si minör (2♯)',a:{f:1,c:1}},{id:'A',n:'La majör / Fa♯ minör (3♯)',a:{f:1,c:1,g:1}},{id:'F',n:'Fa majör / Re minör (1♭)',a:{b:-1}},{id:'Bb',n:'Si♭ majör / Sol minör (2♭)',a:{b:-1,e:-1}},{id:'Eb',n:'Mi♭ majör / Do minör (3♭)',a:{b:-1,e:-1,a:-1}}];
-const DUR={w:4,h:2,q:1,'8':.5,'16':.25},DN={w:'Birlik',h:'İkilik',q:'Dörtlük','8':'Sekizlik','16':'Onaltılık'};
+const DUR={w:4,h:2,q:1,'8':.5,'16':.25},DN={w:'Birlik',h:'İkilik',q:'Dörtlük','8':'Sekizlik','16':'16’lık'};
 const REST={'4/4':['w',0],'3/4':['h',1],'2/4':['h',0],'6/8':['h',1]};
 const ACC='#c8102e',LS='pianoNota.v1';
 const nb=n=>DUR[n.d]*(n.dot?1.5:1);
@@ -286,8 +306,8 @@ function stop(){timers.forEach(clearTimeout);timers=[];oscs.slice().forEach(o=>{
 /* ---------- arayüz ---------- */
 const ic=d=>{const open=d==='w'||d==='h';let s=`<svg viewBox="0 0 20 28" width="16" height="22" aria-hidden="true"><ellipse cx="8" cy="22" rx="5.4" ry="3.9" transform="rotate(-20 8 22)" fill="${open?'none':'currentColor'}" stroke="currentColor" stroke-width="1.8"/>`;
   if(d!=='w')s+='<path d="M13 21V3" stroke="currentColor" stroke-width="1.6"/>';const f=d==='8'?1:d==='16'?2:0;for(let k=0;k<f;k++)s+=`<path d="M13 ${3+k*6}c1 4 6 5 4 11" fill="none" stroke="currentColor" stroke-width="1.6"/>`;return s+'</svg>'};
-$('#durRow').innerHTML=Object.keys(DUR).map(d=>`<button class="d" data-d="${d}" aria-pressed="false">${ic(d)}${DN[d]}</button>`).join('')+
- '<span class="sep"></span><button class="d" id="dotB" aria-pressed="false">Noktalı</button><button class="d" id="restB">Sus</button><button class="d" id="chordB" aria-pressed="false">Akor</button><button class="d" id="tieB" aria-pressed="false">Bağ</button>';
+$('#durRow').innerHTML=['w','h','q','8','16'].map(d=>`<button class="d" data-d="${d}" aria-pressed="false">${ic(d)}<span>${DN[d]}</span></button>`).join('')+
+ '<button class="d" id="dotB" aria-pressed="false"><b style="font-size:20px;line-height:22px">•</b><span>Noktalı</span></button>';
 function ui(){
   $('#title').value!==P.title&&document.activeElement!==$('#title')&&($('#title').value=P.title);
   $('#stT').setAttribute('aria-pressed',cur.staff==='t');$('#stB').setAttribute('aria-pressed',cur.staff==='b');
@@ -295,10 +315,11 @@ function ui(){
   $('#dotB').setAttribute('aria-pressed',!!cur.dot);$('#chordB').setAttribute('aria-pressed',chord);
   const tg=target(),tn=tg!==null?list()[tg]:null;$('#tieB').setAttribute('aria-pressed',!!(tn&&tn.tie));
   $('#playB').textContent=playing?'■ Durdur':'▶ Çal';
-  $('#undoB').disabled=!undo.length;$('#undoB').style.opacity=undo.length?1:.45;
+  $('#undoB').disabled=!undo.length;
   $('#smp').hidden=P.id!=='ornek';
   const el=cur.staff==='t'?'Sağ el':'Sol el';
-  $('#stat').textContent=`${el} · ${sel!==null?(sel+1)+'. nota seçili (tuşa basınca değişir)':'sona ekleniyor'} · ${DN[cur.d]}${cur.dot?' noktalı':''}${chord?' · akor açık: bastığın tuşlar birlikte yazılır':''}`;
+  $('#stat').textContent=chord?'Akor: birlikte çalınacak tuşlara bas, bitince Akor’a tekrar dokun':sel!==null?`Seçili notayı değiştiriyorsun (${el}, ${sel+1}. nota)`:`${el} yazılıyor · ${DN[cur.d]}${cur.dot?' noktalı':''} · tuşa bas`;
+  $('#doneB').hidden=sel===null&&!chord;
 }
 function setStaff(s){if(cur.staff!==s){cur.staff=s;sel=null;chordT=null}scrollKb();draw();ui()}
 $('#stT').onclick=()=>setStaff('t');$('#stB').onclick=()=>setStaff('b');
@@ -309,9 +330,7 @@ $('#chordB').onclick=()=>{chord=!chord;chordT=null;ui();if(chord)toast('Akor aç
 $('#tieB').onclick=()=>{const t=target();if(t===null)return toast('Önce bir nota yaz');mut(()=>{const n=list()[t];if(!n.r)n.tie=!n.tie})};
 $('#delB').onclick=()=>{const l=list();if(!l.length)return;chordT=null;mut(()=>{if(sel!==null){l.splice(sel,1);if(!l.length)sel=null;else if(sel>=l.length)sel=l.length-1}else l.pop()})};
 $('#undoB').onclick=()=>{if(!undo.length)return;P=JSON.parse(undo.pop());sel=null;chordT=null;persist();draw();ui()};
-$('#prevB').onclick=()=>{const l=list();if(!l.length)return;sel=sel===null?l.length-1:Math.max(0,sel-1);const n=l[sel];cur.d=n.d;cur.dot=n.dot;chordT=null;draw();ui()};
-$('#nextB').onclick=()=>{const l=list();if(sel===null)return;sel=sel<l.length-1?sel+1:null;if(sel!==null){cur.d=l[sel].d;cur.dot=l[sel].dot}chordT=null;draw();ui()};
-$('#endB').onclick=()=>{sel=null;chordT=null;draw();ui()};
+$('#doneB').onclick=()=>{sel=null;chord=false;chordT=null;draw();ui()};
 $('#title').addEventListener('input',e=>{P.title=e.target.value;persist()});
 $('#playB').onclick=playAll;
 
@@ -320,27 +339,32 @@ const LO=36,HI=84,KW=42,isW=m=>[0,2,4,5,7,9,11].includes(m%12),kb=$('#kb'),kbw=$
 {let h='',wi=0;const pos={};for(let m=LO;m<=HI;m++)if(isW(m)){pos[m]=wi;const li=SEM.indexOf(m%12),c=li===0;h+=`<button class="w${c?' c':''}${m===60?' mid':''}" data-m="${m}" style="left:${wi*KW}px" aria-label="${SOL[li]}${Math.floor(m/12)-1}">${c?'Do'+(Math.floor(m/12)-1):SOL[li]}</button>`;wi++}
  for(let m=LO;m<=HI;m++)if(!isW(m))h+=`<button class="b" data-m="${m}" style="left:${(pos[m-1]+1)*KW-13}px" aria-label="${SOL[SEM.indexOf((m-1)%12)]} diyez"></button>`;
  kb.innerHTML=h;kb.style.width=wi*KW+'px'}
-kb.addEventListener('click',e=>{const k=e.target.closest('[data-m]');if(!k)return;press(+k.dataset.m);k.classList.add('on');setTimeout(()=>k.classList.remove('on'),170)});
+/* tek dokunuşta çalışır; klavyeyi kaydırırken nota yazmaz */
+let kd=null;
+kb.addEventListener('pointerdown',e=>{const k=e.target.closest('[data-m]');if(!k)return;kd={k,x:e.clientX,y:e.clientY,sl:kbw.scrollLeft};k.classList.add('on')});
+const kUp=e=>{if(!kd)return;const{k,x,y,sl}=kd;kd=null;k.classList.remove('on');if(e.type==='pointerup'&&Math.abs(e.clientX-x)<12&&Math.abs(e.clientY-y)<20&&Math.abs(kbw.scrollLeft-sl)<6)press(+k.dataset.m)};
+kb.addEventListener('pointerup',kUp);kb.addEventListener('pointercancel',kUp);kb.addEventListener('pointerleave',e=>{if(kd&&e.pointerType==='mouse')kUp(e)});
+kb.addEventListener('click',e=>{if(e.detail===0){const k=e.target.closest('[data-m]');if(k)press(+k.dataset.m)}});
 function scrollKb(){const start=cur.staff==='t'?60:43;let wi=0;for(let m=LO;m<start;m++)if(isW(m))wi++;const vis=kbw.clientWidth,kw=kb.offsetWidth;kbw.scrollLeft=Math.max(0,Math.min(kw-vis,wi*KW-(vis>700?KW*3:4)))}
 
 /* ---------- pencereler ---------- */
 const ov=$('#ov');
-function dlg(t,html){$('#dT').textContent=t;$('#dB').innerHTML=html;ov.hidden=false;$('#dX').focus()}
-const close=()=>{ov.hidden=true;$('#dB').innerHTML=''};
+function dlg(t,html){$('#dT').textContent=t;$('#dB').onclick=null;$('#dB').innerHTML=html;ov.hidden=false;$('#dX').focus()}
+const close=()=>{ov.hidden=true;$('#dB').innerHTML='';$('#dB').onclick=null};
 $('#dX').onclick=close;ov.addEventListener('click',e=>{if(e.target===ov)close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close()});
 
-$('#helpB').onclick=()=>dlg('Nasıl kullanılır',`<ol>
-<li><b>Sağ el / Sol el</b> ile yazacağın porteyi seç (üst porte sol anahtarı, alt porte fa anahtarı).</li>
-<li>Nota süresini seç (<b>Dörtlük</b>, <b>Sekizlik</b>…). Gerekirse <b>Noktalı</b>’yı aç.</li>
-<li>Klavyede tuşa bas: nota portenin sonuna eklenir, ölçüler kendiliğinden ilerler. Klavyeyi sağa sola kaydırabilirsin; kırmızı nokta orta Do’dur.</li>
-<li><b>Akor</b>: aç, birlikte çalınacak tuşlara bas, sonra kapat.</li>
-<li><b>Sus</b> seçili sürede es ekler. <b>Bağ</b> son notayı bir sonrakine bağlar.</li>
-<li>Düzeltmek için notaya dokun (kırmızı olur): tuşa basınca sesi, süre düğmesine basınca süresi değişir. <b>Sona</b> ile yazmaya devam et.</li>
-<li>Siyah tuşlar tona göre doğru yazılır: Sol majörde Fa♯ işaretsiz, Fa ise natürel işaretiyle görünür.</li>
-<li>Yazdıkların bu telefonda otomatik saklanır. <b>Kaydet</b> ile “Parçalarım”a ekle, <b>Paylaş / İndir</b> ile resim veya PDF al.</li></ol>`);
+const showHelp=()=>dlg('Nasıl kullanılır',`<ol>
+<li><b>Sağ el</b> üst porteye, <b>Sol el</b> alt porteye yazar.</li>
+<li>Süreyi seç (<b>Dörtlük</b>, <b>Sekizlik</b>…), sonra klavyede tuşa bas. Nota sona eklenir, ölçüler kendiliğinden ilerler.</li>
+<li>Klavyeyi parmağınla sağa sola kaydırabilirsin. Kırmızı nokta orta Do’dur.</li>
+<li><b>Akor</b>: dokun, birlikte çalınacak tuşlara bas, sonra <b>Bitti</b>.</li>
+<li><b>Es</b> seçili sürede es ekler. <b>Bağ</b> son notayı bir sonrakine bağlar.</li>
+<li>Yanlış notaya dokun, kırmızı olur. Tuşa basınca sesi, süreye basınca süresi değişir. Bitince <b>Bitti</b>.</li>
+<li><b>Fotoğraf</b>: kitaptaki notanın fotoğrafını çek, üstte dursun; bakarak yazarsın.</li>
+<li>Yazdıkların otomatik saklanır. <b>Gönder</b> ile resim veya PDF olarak WhatsApp’tan yolla.</li></ol>`);
 
-$('#setB').onclick=()=>{dlg('Ton ve ölçü',`<label class="fld">Ton (donanım)<select id="sK">${KEYS.map(k=>`<option value="${k.id}"${k.id===P.key?' selected':''}>${k.n}</option>`).join('')}</select></label>
+const showSettings=()=>{dlg('Ton ve ölçü',`<label class="fld">Ton (donanım)<select id="sK">${KEYS.map(k=>`<option value="${k.id}"${k.id===P.key?' selected':''}>${k.n}</option>`).join('')}</select></label>
 <label class="fld">Ölçü<select id="sT">${['4/4','3/4','2/4','6/8'].map(t=>`<option${t===P.time?' selected':''}>${t}</option>`).join('')}</select></label>
 <label class="fld">Tempo (dakikada dörtlük): <b id="tv">${P.tempo}</b><input id="sP" type="range" min="40" max="200" step="2" value="${P.tempo}"></label>
 <label class="fld">En az ölçü sayısı<select id="sM">${[2,4,8,12,16].map(n=>`<option${n===(P.minM||4)?' selected':''}>${n}</option>`).join('')}</select></label>
@@ -351,13 +375,11 @@ $('#setB').onclick=()=>{dlg('Ton ve ölçü',`<label class="fld">Ton (donanım)<
 function saveCur(){const copy=JSON.parse(JSON.stringify(P));if(copy.id==='ornek'){copy.id='p'+Date.now();P.id=copy.id}
   const i=store.list.findIndex(x=>x.id===copy.id),rec={id:copy.id,title:copy.title||'Adsız parça',date:Date.now(),data:copy};
   if(i>=0)store.list[i]=rec;else store.list.unshift(rec);persist();ui();toast('“'+rec.title+'” kaydedildi')}
-$('#saveB').onclick=saveCur;
-function showList(){const L_=store.list;dlg('Parçalarım',(L_.length?L_.map(x=>`<div class="li"><span>${esc(x.title)}<small>${new Date(x.date).toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short'})}</small></span><button class="btn" data-o="${esc(x.id)}">Aç</button><button class="btn" data-x="${esc(x.id)}">Sil</button></div>`).join(''):'<p class="note">Henüz kayıtlı parça yok. Yazdıktan sonra “Kaydet”e dokun.</p>')+'<p class="note">Kayıtlar bu telefonun tarayıcısında durur. Başka cihaza taşımak için Paylaş’tan “Nota dosyası” indir.</p>');
+function showList(){const L_=store.list;dlg('Parçalarım',(L_.length?L_.map(x=>`<div class="li"><span>${esc(x.title)}<small>${new Date(x.date).toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short'})}</small></span><button class="btn" data-o="${esc(x.id)}">Aç</button><button class="btn" data-x="${esc(x.id)}">Sil</button></div>`).join(''):'<p class="note">Henüz kayıtlı parça yok. Yazdıktan sonra “Kaydet”e dokun.</p>')+'<p class="note">Kayıtlar bu telefonun tarayıcısında durur. Başka cihaza taşımak için Gönder’den “Nota dosyası” al.</p>');
   $('#dB').onclick=e=>{const o=e.target.closest('[data-o]'),x=e.target.closest('[data-x]');
     if(o){const r=store.list.find(z=>z.id===o.dataset.o);if(r){undo.push(JSON.stringify(P));P=JSON.parse(JSON.stringify(r.data));sel=null;persist();draw();ui();close()}}
     if(x){if(x.dataset.c){store.list=store.list.filter(z=>z.id!==x.dataset.x);persist();showList()}else{x.dataset.c=1;x.textContent='Emin misin?'}}}}
-$('#listB').onclick=showList;
-$('#newB').onclick=()=>{dlg('Yeni parça',`<p class="note">Şu anki parça boş bir sayfayla değişecek. Saklamak istersen önce kaydet.</p><div class="grid2"><button class="btn" id="nS">Kaydet ve yeni aç</button><button class="btn pri" id="nN">Yeni boş sayfa</button></div>`);
+const showNew=()=>{dlg('Yeni parça',`<p class="note">Şu anki parça boş bir sayfayla değişecek. Saklamak istersen önce kaydet.</p><div class="grid2"><button class="btn" id="nS">Kaydet ve yeni aç</button><button class="btn pri" id="nN">Yeni boş sayfa</button></div>`);
   const go=()=>{undo.push(JSON.stringify(P));P=blank();sel=null;chordT=null;cur.staff='t';persist();draw();ui();scrollKb();close();$('#title').select()};
   $('#nS').onclick=()=>{saveCur();go()};$('#nN').onclick=go};
 
@@ -382,7 +404,7 @@ async function pdf(){
     if(!first)doc.addPage();first=false;doc.addImage(p.toDataURL('image/jpeg',.93),'JPEG',mg,mg,W*sc,h*sc);y=end}
   return doc.output('arraybuffer')}
 $('#shareB').onclick=async()=>{
-  dlg('Paylaş / İndir',`<p class="note">Resmi WhatsApp’tan öğrencine gönderebilirsin. PDF yazdırmak için uygundur. “Nota dosyası” ise parçayı bu sayfada yeniden açıp düzenlemeye ve dinlemeye yarar.</p>
+  dlg('Gönder / İndir',`<p class="note">Resmi WhatsApp’tan öğrencine gönderebilirsin. PDF yazdırmak için uygundur. “Nota dosyası” ise parçayı bu sayfada yeniden açıp düzenlemeye ve dinlemeye yarar.</p>
 <div class="grid2"><button class="btn pri" id="xP">Resim (PNG)</button><button class="btn" id="xD">PDF</button><button class="btn" id="xJ">Nota dosyası</button><button class="btn" id="xO">Nota dosyası aç</button></div>
 <p class="note" id="xN"></p><img class="prev" id="xI" alt="Notanın önizlemesi">`);
   $('#xN').textContent='Butona basınca telefonun paylaş menüsü açılır; oradan WhatsApp’ı seçebilirsin. Açılmazsa dosya indirilir. Aşağıdaki görsele basılı tutarak da kaydedebilirsin.';
@@ -399,7 +421,61 @@ $('#fileIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
       t:p.t.map(n=>({d:n.d,dot:n.dot?1:0,r:!!n.r,k:n.k,tie:!!n.tie})),b:p.b.map(n=>({d:n.d,dot:n.dot?1:0,r:!!n.r,k:n.k,tie:!!n.tie}))}});sel=null;close();toast('Parça açıldı')}
   catch(err){toast('Bu dosya okunamadı')}};
 
+/* ---------- menü ---------- */
+const standalone=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+$('#menuB').onclick=()=>{dlg('Menü',`<div class="grid2">
+<button class="btn pri" data-a="new">Yeni parça</button><button class="btn" data-a="save">Kaydet</button>
+<button class="btn" data-a="list">Parçalarım</button><button class="btn" data-a="set">Ton, ölçü, tempo</button>
+<button class="btn" data-a="open">Nota dosyası aç</button><button class="btn" data-a="help">Nasıl kullanılır</button>
+${standalone()?'':'<button class="btn" data-a="inst">Uygulama olarak yükle</button>'}</div>
+<p class="note">Yazdıkların bu telefonda kendiliğinden saklanır. “Kaydet” parçayı “Parçalarım” listesine ekler.</p>`);
+  $('#dB').onclick=e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;
+    if(k==='new')showNew();else if(k==='save'){saveCur();close()}else if(k==='list')showList();else if(k==='set')showSettings();else if(k==='open'){close();$('#fileIn').click()}else if(k==='help')showHelp();else if(k==='inst')showInstall()}};
+
+/* ---------- fotoğraf ---------- */
+const IMGK='pianoNota.img';let zoom=1,imgData=null;
+try{imgData=localStorage.getItem(IMGK)}catch(e){}
+const phIn=document.createElement('input');phIn.type='file';phIn.accept='image/*';phIn.hidden=true;document.body.appendChild(phIn);
+function showPhoto(on){const ph=$('#ph');if(!imgData){ph.hidden=true;$('#photoB').textContent='Fotoğraf';return}$('#phI').src=imgData;ph.hidden=!on;$('#phI').style.width=zoom*100+'%';$('#photoB').textContent=on?'Fotoğrafı gizle':'Fotoğraf'}
+$('#photoB').onclick=()=>{if(!imgData){photoMenu();return}const ph=$('#ph');if(ph.hidden)showPhoto(true);else photoMenu()};
+function photoMenu(){dlg('Fotoğraf',`<p class="note">Kitaptaki ya da defterdeki notanın fotoğrafını ekle. Üstte durur, sen bakarak klavyeden yazarsın. Büyütüp kaydırabilirsin.</p>
+<div class="grid2"><button class="btn pri" id="pAdd">${imgData?'Başka fotoğraf seç':'Fotoğraf çek / seç'}</button>${imgData?'<button class="btn" id="pHide">Fotoğrafı gizle</button><button class="btn" id="pDel">Fotoğrafı kaldır</button>':''}</div>
+<p class="note">Fotoğraftaki notaları kendiliğinden okuyup yazmak bu sitede yok; telefonda bunu güvenilir yapan bir yöntem yok. Uzun parçalarda fotoğrafı bana gönderirsen notaları ben çıkarıp “nota dosyası” olarak hazırlayabilirim.</p>`);
+  $('#pAdd').onclick=()=>{close();phIn.click()};
+  if($('#pHide'))$('#pHide').onclick=()=>{showPhoto(false);close()};
+  if($('#pDel'))$('#pDel').onclick=()=>{imgData=null;try{localStorage.removeItem(IMGK)}catch(e){}showPhoto(false);close();toast('Fotoğraf kaldırıldı')}}
+phIn.onchange=async()=>{const f=phIn.files[0];phIn.value='';if(!f)return;
+  try{const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();const mx=1800,s=Math.min(1,mx/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+    c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    imgData=c.toDataURL('image/jpeg',.82);try{localStorage.setItem(IMGK,imgData)}catch(e){toast('Fotoğraf eklendi ama çok büyük olduğu için saklanamadı')}
+    zoom=1;showPhoto(true);$('#main').scrollTop=0}
+  catch(e){toast('Bu fotoğraf açılamadı')}};
+$('#zIn').onclick=()=>{zoom=Math.min(4,zoom+.5);showPhoto(true)};
+$('#zOut').onclick=()=>{zoom=Math.max(1,zoom-.5);showPhoto(true)};
+$('#phHide').onclick=()=>showPhoto(false);
+
+/* ---------- uygulama olarak yükle ---------- */
+let bip=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;if(!standalone()&&!instOff())$('#inst').hidden=false});
+window.addEventListener('appinstalled',()=>{$('#inst').hidden=true;toast('Uygulama yüklendi')});
+const instOff=()=>{try{return +localStorage.getItem('pianoNota.inst')>Date.now()}catch(e){return false}};
+async function showInstall(){
+  if(bip){bip.prompt();try{await bip.userChoice}catch(e){}bip=null;$('#inst').hidden=true;close();return}
+  if(isIOS)dlg('Uygulama olarak yükle',`<ol>
+<li>Bu sayfayı <b>Safari</b>’de aç (başka uygulamanın içindeysen “Safari’de aç” de).</li>
+<li>Alttaki <b>Paylaş</b> simgesine dokun <span aria-hidden="true">(yukarı ok olan kare)</span>.</li>
+<li>Listeyi aşağı kaydır, <b>Ana Ekrana Ekle</b>’ye dokun.</li>
+<li>Sağ üstte <b>Ekle</b>’ye bas. Ana ekranda <b>Kübra Music</b> simgesi çıkar.</li></ol>
+<p class="note">Bundan sonra simgeye dokunarak tam ekran açarsın. Notaların aynı yerde saklanmaya devam eder.</p>`);
+  else dlg('Uygulama olarak yükle',`<ol><li>Tarayıcının sağ üstündeki <b>⋮</b> menüsüne dokun.</li><li><b>Ana ekrana ekle</b> ya da <b>Uygulamayı yükle</b>’yi seç.</li><li><b>Yükle</b>’ye bas.</li></ol>`)}
+$('#instY').onclick=showInstall;
+$('#instN').onclick=()=>{$('#inst').hidden=true;try{localStorage.setItem('pianoNota.inst',Date.now()+3*864e5)}catch(e){}};
+if(!standalone()&&isIOS&&!instOff())$('#inst').hidden=false;
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
+
 /* ---------- başlat ---------- */
+showPhoto(false);
 ui();requestAnimationFrame(scrollKb);
 (async()=>{const srcs=['https://cdn.jsdelivr.net/npm/vexflow@4.2.2/build/cjs/vexflow.js','https://unpkg.com/vexflow@4.2.2/build/cjs/vexflow.js'];
   for(const s of srcs){if(window.Vex&&window.Vex.Flow)break;try{await loadScript(s)}catch(e){}}
