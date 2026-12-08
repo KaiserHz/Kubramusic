@@ -77,8 +77,25 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .paper svg{display:block}
 .load{padding:40px 16px;text-align:center;color:#666}
 #off{position:absolute;left:-20000px;top:0;width:1100px}
+.views{display:grid;grid-template-columns:1fr 1fr;max-width:420px;margin:0 auto 8px;background:light-dark(#d6d6d3,#2a2a2c);border-radius:12px;padding:3px}
+.views button{min-height:40px;border:0;border-radius:9px;background:transparent;font-weight:600;font-size:15px}
+.views button[aria-pressed=true]{background:light-dark(#fff,#111);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.tabbar{max-width:1240px;margin:0 auto 8px}
+.tabbar[hidden]{display:none}
+.tb{display:flex;gap:6px}
+.seg3{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.tb button{min-height:42px;border-radius:10px;border:1.5px solid var(--line);background:light-dark(#fff,#242426);font-weight:600;font-size:14.5px;padding:0 10px}
+.tb button[aria-pressed=true]{background:var(--felt);border-color:var(--felt);color:#fff}
+#tabEd[aria-pressed=true]{background:#111;border-color:#111;color:#fff}
+#tabHint{font-size:13.5px;color:var(--mut);margin:6px 2px 0}
+body.tab .dock{display:none}
 </style>
 <main class="main" id="main">
+  <div class="views" role="group" aria-label="Görünüm"><button id="vN" aria-pressed="true">Piyano notası</button><button id="vG" aria-pressed="false">Gitar tabı</button></div>
+  <div class="tabbar" id="tabbar" hidden>
+    <div class="tb"><div class="seg3" role="group" aria-label="Hangi el"><button data-tm="t" aria-pressed="true">Sağ el</button><button data-tm="b" aria-pressed="false">Sol el</button><button data-tm="a" aria-pressed="false">İki el</button></div><button id="tabEd" aria-pressed="false">Düzenle</button></div>
+    <p id="tabHint"></p>
+  </div>
   <section class="ph" id="ph" hidden aria-label="Kitaptaki nota fotoğrafı">
     <div class="phbar"><b>Fotoğraf</b><button id="zOut" aria-label="Küçült">−</button><button id="zIn" aria-label="Büyüt">+</button><button id="phHide">Gizle</button></div>
     <div class="phv" id="phv"><img id="phI" alt="Eklenen nota fotoğrafı"></div>
@@ -144,6 +161,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0 12px}
 .prev{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;margin-top:6px}
 .note{font-size:14px;color:var(--mut);margin:6px 0}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}
+.grid3 .btn{padding:0 8px;font-size:14px}
+.tg{padding:8px 0 12px;border-bottom:1px solid var(--line)}.tg p{margin:0 0 8px}
 .sheet ol{padding-left:20px;margin:0}.sheet li{margin:0 0 8px}
 .toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;border:1px solid #333}
 .toast.on{opacity:1}
@@ -173,7 +193,7 @@ const blank=()=>({id:'p'+Date.now(),title:'Yeni parça',key:'C',time:'4/4',tempo
 let store={draft:null,list:[]};
 try{store=Object.assign(store,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
 let P=store.draft||sample();
-let cur={staff:'t',d:'q',dot:0},sel=null,chord=false,chordT=null,undo=[],play={t:-1,b:-1},hits=[],bands=[],ready=false,playing=false;
+let view='n',tabMode='t',tabEdit=false,tabInfo=null,cur={staff:'t',d:'q',dot:0},sel=null,chord=false,chordT=null,undo=[],play={t:-1,b:-1},hits=[],bands=[],ready=false,playing=false;
 const persist=()=>{store.draft=P;try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){}};
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
 
@@ -255,18 +275,88 @@ function render(host,o){
     try{if(b&&b.row===a.row)new VF.StaveTie({first_note:a.v,last_note:b.v,first_indices:fi,last_indices:li}).setContext(ctx).draw();
       else{new VF.StaveTie({first_note:a.v,first_indices:fi,last_indices:fi}).setContext(ctx).draw();if(b)new VF.StaveTie({last_note:b.v,first_indices:li,last_indices:li}).setContext(ctx).draw()}}catch(e){}})}
   const svg=host.querySelector('svg');
-  if(o.title){const NS='http://www.w3.org/2000/svg',tx=(s,x,y,sz,anc,wt)=>{const t=document.createElementNS(NS,'text');t.setAttribute('x',x);t.setAttribute('y',y);t.setAttribute('font-family','Georgia, serif');t.setAttribute('font-size',sz);t.setAttribute('text-anchor',anc);t.setAttribute('font-weight',wt);t.setAttribute('fill','#111');t.textContent=s;svg.appendChild(t)};
-    tx(P.title||'Adsız parça',W/2,46,30,'middle','bold');tx('Tempo: '+P.tempo,x0,84,15,'start','normal');tx('Kübra Music',W-8,84,15,'end','bold')}
-  return{svg,W,H};
+  if(o.title)addTitle(svg,W,x0,'Tempo: '+P.tempo);
+  return{svg,W,H,top,RH};
 }
+
+function addTitle(svg,W,x0,sub){const NS='http://www.w3.org/2000/svg',tx=(s,x,y,sz,anc,wt)=>{const t=document.createElementNS(NS,'text');t.setAttribute('x',x);t.setAttribute('y',y);t.setAttribute('font-family','Georgia, serif');t.setAttribute('font-size',sz);t.setAttribute('text-anchor',anc);t.setAttribute('font-weight',wt);t.setAttribute('fill','#111');t.textContent=s;svg.appendChild(t)};
+  tx(P.title||'Adsız parça',W/2,46,30,'middle','bold');tx(sub,x0,84,15,'start','normal');tx('Kübra Music',W-8,84,15,'end','bold')}
+
+/* ---------- gitar tabı ---------- */
+const OPEN={1:64,2:59,3:55,4:50,5:45,6:40},MAXF=15,TMN={t:'Sağ el',b:'Sol el',a:'İki el'};
+const tm=m=>{while(m<40)m+=12;while(m>64+MAXF)m-=12;return m};
+const pname=m=>{const p=spell(m,P.key);return SOL[p.i]+(p.d>0?'♯':p.d<0?'♭':'')+p.o};
+function tabEvents(mode){
+  const src=mode==='a'?['t','b']:[mode],map=new Map();
+  for(const st of src){let pos=0;const ls=P[st];ls.forEach((n,i)=>{
+    if(!n.r){const pv=ls[i-1],k=Math.round(pos*1000);let e=map.get(k);if(!e){e={start:pos,len:nb(n),items:[]};map.set(k,e)}else e.len=Math.max(e.len,nb(n));
+      n.k.forEach(m=>{if(pv&&pv.tie&&!pv.r&&pv.k.includes(m))return;const t=tm(m);if(e.items.some(x=>x.t===t))return;e.items.push({m,t,st,i,fix:n.gs&&n.gs[m]!=null?n.gs[m]:null})})}
+    pos+=nb(n)})}
+  const ev=[...map.values()].sort((a,b)=>a.start-b.start);
+  ev.forEach((e,j)=>{const nx=ev[j+1];if(nx)e.len=Math.min(e.len,nx.start-e.start)});return ev}
+function cands(items){
+  let it=items.filter(x=>x.fix!==0).sort((a,b)=>b.t-a.t);const dropped=[];
+  for(;;){const res=[];
+    const rec=(k,used,acc)=>{if(res.length>500)return;if(k===it.length){res.push(acc.slice());return}const x=it[k];
+      for(let s=1;s<=6;s++){if(used&(1<<s))continue;if(x.fix&&x.fix!==s)continue;const f=x.t-OPEN[s];if(f<0||f>MAXF)continue;acc.push({str:s,fret:f,x});rec(k+1,used|(1<<s),acc);acc.pop()}};
+    rec(0,0,[]);if(res.length||!it.length)return{list:res.length?res:[[]],dropped};
+    const di=it.length>2?Math.floor(it.length/2):it.length-1;dropped.push(it[di]);it=it.filter((_,j)=>j!==di)}}
+const score=c=>{const fr=c.filter(p=>p.fret>0).map(p=>p.fret);if(!fr.length)return{cost:0,pos:null};const mn=Math.min(...fr),mx=Math.max(...fr),sp=mx-mn;return{cost:sp+(sp>3?(sp-3)*8:0)+mn*.12,pos:(mn+mx)/2}};
+function tabSolve(mode){
+  const ev=tabEvents(mode),Ls=ev.map(e=>{const{list,dropped}=cands(e.items);e.dropped=dropped;return list.map(c=>({c,...score(c)})).sort((a,b)=>a.cost-b.cost).slice(0,40)});
+  const dp=[];Ls.forEach((cs,j)=>{dp[j]=cs.map(c=>{if(!j)return{t:c.cost,b:-1};let best=1e9,bi=0;dp[j-1].forEach((p,pi)=>{const pc=Ls[j-1][pi],mv=(c.pos==null||pc.pos==null)?0:Math.abs(c.pos-pc.pos)*.6;if(p.t+mv<best){best=p.t+mv;bi=pi}});return{t:best+c.cost,b:bi}})});
+  let j=Ls.length-1;if(j<0)return ev;let bi=0,bt=1e9;dp[j].forEach((d,k)=>{if(d.t<bt){bt=d.t;bi=k}});
+  for(;j>=0;j--){ev[j].pos=Ls[j][bi].c;bi=dp[j][bi].b}return ev}
+let tabHits=[],tabSel=null;
+function renderTab(host,o){
+  const VF=window.Vex.Flow;host.innerHTML='';const ev=tabSolve(o.mode),ml=mlen();
+  const end=ev.length?ev[ev.length-1].start+ev[ev.length-1].len:0;
+  const M=Math.max(o.edit?2:1,Math.ceil(end/ml-1e-6)),per=o.per,rows=Math.ceil(M/per),top=o.title?96:4,RH=150,W=o.W,H=top+rows*RH;
+  const rd=new VF.Renderer(host,VF.Renderer.Backends.SVG);rd.resize(W,H);const ctx=rd.getContext();
+  const x0=12,avail=W-x0-6,pr=new VF.TabStave(0,0,400);pr.addTabGlyph();const mod=pr.getNoteStartX()-pr.getX(),base=(avail-mod)/per,[nn,dd]=P.time.split('/').map(Number);
+  const durOf=b=>{for(const[d,v]of[['w',4],['h',2],['q',1],['8',.5],['16',.25],['32',.125]])if(b>=v-1e-6)return[d,v];return null};
+  if(o.edit)tabHits=[];
+  for(let r=0;r<rows;r++){let x=x0;const y=top+r*RH;
+    for(let c=0;c<per;c++){const m=r*per+c;if(m>=M)break;const w=c===0?base+mod:base,stv=new VF.TabStave(x,y,w);
+      if(c===0)stv.addTabGlyph();if(m===M-1&&!o.edit)stv.setEndBarType(VF.Barline.type.END);stv.setContext(ctx).draw();
+      const ms=m*ml,me=ms+ml,tk=[],mine=[];let curp=ms;
+      ev.forEach((e,ei)=>{if(Math.floor(e.start/ml+1e-6)!==m)return;
+        for(const g of ghosts(e.start-curp))tk.push(new VF.GhostNote({duration:g}));
+        const len=Math.max(.125,Math.min(e.len,me-e.start)),dv=durOf(len);
+        let n;if(e.pos&&e.pos.length){n=new VF.TabNote({positions:e.pos.map(p=>({str:p.str,fret:p.fret})),duration:dv[0]});
+          const hl=(o.edit&&tabSel===e.start)||(o.edit&&e.items.some(x=>play[x.st]===x.i));if(hl)n.setStyle({fillStyle:ACC,strokeStyle:ACC});mine.push([ei,n])}
+        else n=new VF.GhostNote({duration:dv[0]});
+        tk.push(n);for(const g of ghosts(len-dv[1]))tk.push(new VF.GhostNote({duration:g}));curp=e.start+len});
+      for(const g of ghosts(Math.max(0,me-curp)))tk.push(new VF.GhostNote({duration:g}));
+      if(!tk.length)tk.push(new VF.GhostNote({duration:'w'}));
+      tk.forEach(n=>n.setStave(stv));
+      const v=new VF.Voice({num_beats:nn,beat_value:dd}).setMode(VF.Voice.Mode.SOFT).addTickables(tk);
+      new VF.Formatter().joinVoices([v]).format([v],Math.max(40,w-(stv.getNoteStartX()-x)-10));v.draw(ctx,stv);
+      if(o.edit)mine.forEach(([ei,n])=>tabHits.push({e:ev[ei],x:n.getAbsoluteX(),y1:stv.getYForLine(0)-18,y2:stv.getYForLine(5)+18}));
+      x+=w}}
+  const svg=host.querySelector('svg');if(o.title)addTitle(svg,W,x0,'Gitar tabı · '+TMN[o.mode]+' · Tempo: '+P.tempo);
+  return{svg,W,H,top,RH,count:ev.length,dropped:ev.reduce((a,e)=>a+(e.dropped?e.dropped.length:0),0)}}
+function editEvent(start){
+  const e=tabSolve(tabMode).find(z=>Math.abs(z.start-start)<1e-6);if(!e){close();return}tabSel=start;draw();
+  const rows=e.items.map((x,k)=>{const p=(e.pos||[]).find(q=>q.x.m===x.m&&q.x.st===x.st),fixed=x.fix!=null;
+    const opts=[1,2,3,4,5,6].filter(s=>{const f=x.t-OPEN[s];return f>=0&&f<=MAXF}).map(s=>`<button class="btn${p&&p.str===s?' pri':''}" data-k="${k}" data-s="${s}">${s}. tel · ${x.t-OPEN[s]}. perde</button>`).join('');
+    return `<div class="tg"><p><b>${esc(pname(x.m))}</b>${tabMode==='a'?(x.st==='t'?' · sağ el':' · sol el'):''} — ${p?`şu an ${p.str}. tel, ${p.fret}. perde`:'tabda gösterilmiyor'}${fixed?' (elle seçildi)':''}</p>
+      <div class="grid3">${opts}<button class="btn${x.fix===0?' pri':''}" data-k="${k}" data-s="0">Gösterme</button>${fixed?`<button class="btn" data-k="${k}" data-s="auto">Otomatiğe dön</button>`:''}</div></div>`}).join('');
+  dlg('Tabı düzenle',`<p class="note">1. tel en ince (Mi), 6. tel en kalın teldir. Doğru yeri seç; seçtiğin kırmızı olur.</p>${rows}<button class="btn pri" id="eOk" style="width:100%;margin-top:6px">Tamam</button>`);
+  $('#eOk').onclick=()=>{tabSel=null;close();draw()};
+  $('#dB').onclick=ev2=>{const b=ev2.target.closest('[data-s]');if(!b)return;const x=e.items[+b.dataset.k],v=b.dataset.s;
+    mut(()=>{const n=P[x.st][x.i];n.gs=n.gs||{};if(v==='auto')delete n.gs[x.m];else n.gs[x.m]=+v});editEvent(start)}}
 
 const paper=$('#paper');let lastW=0;
 function draw(){if(!ready)return;const W=Math.floor(paper.clientWidth-8);lastW=paper.clientWidth;
+  if(view==='g'){try{const r=renderTab(paper,{W,per:W<520?2:W<860?3:4,edit:true,mode:tabMode});tabInfo=r}catch(e){paper.innerHTML='<p class="load">Tab çizilemedi.</p>';console.error(e)}uiTab();return}
   try{render(paper,{W,per:W<520?2:W<860?3:4,edit:true})}catch(e){paper.innerHTML='<p class="load">Bu nota çizilemedi. “Geri al” ile son adımı geri alabilirsin.</p>';console.error(e)}}
 const ro=new ResizeObserver(()=>{if(Math.abs(paper.clientWidth-lastW)>2){clearTimeout(ro._t);ro._t=setTimeout(draw,120)}});ro.observe(paper);
 
 paper.addEventListener('click',e=>{const svg=paper.querySelector('svg');if(!svg)return;const rc=svg.getBoundingClientRect(),sc=svg.width.baseVal.value/rc.width;
   const sx=(e.clientX-rc.left)*sc,sy=(e.clientY-rc.top)*sc;let best=null,bd=1e9;
+  if(view==='g'){if(!tabEdit){toast('Değiştirmek için önce “Düzenle”ye dokun');return}
+    for(const h of tabHits){if(sy<h.y1||sy>h.y2)continue;const d=Math.abs(sx-h.x-5);if(d<bd){bd=d;best=h}}if(best&&bd<30)editEvent(best.e.start);return}
   for(const h of hits){if(sy<h.y1||sy>h.y2)continue;const d=Math.abs(sx-h.x-6);if(d<bd){bd=d;best=h}}
   if(best&&bd<26){cur.staff=best.st;sel=best.i;const n=P[cur.staff][sel];cur.d=n.d;cur.dot=n.dot}
   else{let bb=null,dd=1e9;for(const b of bands){const d=Math.abs(sy-b.yc);if(d<dd){dd=d;bb=b}}if(bb)cur.staff=bb.st;sel=null}
@@ -319,7 +409,7 @@ function ui(){
   $('#smp').hidden=P.id!=='ornek';
   const el=cur.staff==='t'?'Sağ el':'Sol el';
   $('#stat').textContent=chord?'Akor: birlikte çalınacak tuşlara bas, bitince Akor’a tekrar dokun':sel!==null?`Seçili notayı değiştiriyorsun (${el}, ${sel+1}. nota)`:`${el} yazılıyor · ${DN[cur.d]}${cur.dot?' noktalı':''} · tuşa bas`;
-  $('#doneB').hidden=sel===null&&!chord;
+  $('#doneB').hidden=sel===null&&!chord;uiTab();
 }
 function setStaff(s){if(cur.staff!==s){cur.staff=s;sel=null;chordT=null}scrollKb();draw();ui()}
 $('#stT').onclick=()=>setStaff('t');$('#stB').onclick=()=>setStaff('b');
@@ -361,6 +451,7 @@ const showHelp=()=>dlg('Nasıl kullanılır',`<ol>
 <li><b>Akor</b>: dokun, birlikte çalınacak tuşlara bas, sonra <b>Bitti</b>.</li>
 <li><b>Es</b> seçili sürede es ekler. <b>Bağ</b> son notayı bir sonrakine bağlar.</li>
 <li>Yanlış notaya dokun, kırmızı olur. Tuşa basınca sesi, süreye basınca süresi değişir. Bitince <b>Bitti</b>.</li>
+<li><b>Gitar tabı</b>: üstten seç; sağ el, sol el ya da iki el için tab kendiliğinden çıkar. Yanlış yer varsa <b>Düzenle</b>’ye dokunup rakamı değiştir.</li>
 <li><b>Fotoğraf</b>: kitaptaki notanın fotoğrafını çek, üstte dursun; bakarak yazarsın.</li>
 <li>Yazdıkların otomatik saklanır. <b>Gönder</b> ile resim veya PDF olarak WhatsApp’tan yolla.</li></ol>`);
 
@@ -385,10 +476,10 @@ const showNew=()=>{dlg('Yeni parça',`<p class="note">Şu anki parça boş bir s
 
 /* ---------- dışa aktarma ---------- */
 let DL=null;const getDL=async()=>{if(DL)return DL;try{if(window.claude&&claude.use)DL=await claude.use('downloads')}catch(e){}return DL};setTimeout(getDL,50);
-const fname=ext=>((P.title||'nota').replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'nota')+'.'+ext;
-async function toCanvas(){const host=$('#off'),r=render(host,{W:1100,per:4,edit:false,title:true});
+const fname=ext=>((P.title||'nota')+(view==='g'?' gitar tab':'').replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'nota')+'.'+ext;
+async function toCanvas(){const host=$('#off'),r=view==='g'?renderTab(host,{W:1100,per:4,edit:false,title:true,mode:tabMode}):render(host,{W:1100,per:4,edit:false,title:true});
   const xml=new XMLSerializer().serializeToString(r.svg),img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);await img.decode();
-  const s=2,c=document.createElement('canvas');c.width=r.W*s;c.height=r.H*s;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);host.innerHTML='';return{c,W:r.W,H:r.H}}
+  const s=2,c=document.createElement('canvas');c.width=r.W*s;c.height=r.H*s;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);host.innerHTML='';return{c,W:r.W,H:r.H,top:r.top,RH:r.RH}}
 const blobOf=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q));
 async function save(name,data){const d=await getDL();
   if(d){try{await d.save({filename:name,data});toast('Hazır: '+name)}catch(e){const c=e&&e.code;toast(c==='declined'?'İndirme iptal edildi':c==='host_unavailable'?'Bu uygulama dosya kaydedemiyor; sayfayı tarayıcıda aç':'İndirilemedi, tekrar dene')}return}
@@ -398,7 +489,7 @@ async function save(name,data){const d=await getDL();
 const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
 async function pdf(){
   if(!window.jspdf)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
-  const{c,W,H}=await toCanvas(),doc=new window.jspdf.jsPDF({unit:'pt',format:'a4'}),pw=595.28,ph=841.89,mg=28,sc=(pw-2*mg)/W,cap=(ph-2*mg)/sc,top=96,RH=236;
+  const{c,W,H,top,RH}=await toCanvas(),doc=new window.jspdf.jsPDF({unit:'pt',format:'a4'}),pw=595.28,ph=841.89,mg=28,sc=(pw-2*mg)/W,cap=(ph-2*mg)/sc;
   let y=0,first=true;while(y<H-1){let end=y===0?top:y;while(end+RH<=y+cap+.5&&end<H)end+=RH;if(end<=y)end=Math.min(H,y+cap);
     const h=end-y,p=document.createElement('canvas');p.width=c.width;p.height=Math.round(h*2);p.getContext('2d').drawImage(c,0,y*2,c.width,h*2,0,0,c.width,h*2);
     if(!first)doc.addPage();first=false;doc.addImage(p.toDataURL('image/jpeg',.93),'JPEG',mg,mg,W*sc,h*sc);y=end}
@@ -420,6 +511,17 @@ $('#fileIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
     mut(()=>{P={id:'p'+Date.now(),title:String(p.title||'Adsız parça').slice(0,60),key:KEYS.some(k=>k.id===p.key)?p.key:'C',time:REST[p.time]?p.time:'4/4',tempo:Math.min(200,Math.max(40,+p.tempo||90)),minM:4,
       t:p.t.map(n=>({d:n.d,dot:n.dot?1:0,r:!!n.r,k:n.k,tie:!!n.tie})),b:p.b.map(n=>({d:n.d,dot:n.dot?1:0,r:!!n.r,k:n.k,tie:!!n.tie}))}});sel=null;close();toast('Parça açıldı')}
   catch(err){toast('Bu dosya okunamadı')}};
+
+/* ---------- görünüm: nota / tab ---------- */
+function setView(v){if(view===v)return;view=v;sel=null;chord=false;chordT=null;tabSel=null;document.body.classList.toggle('tab',v==='g');if(v==='n')tabEdit=false;draw();ui()}
+$('#vN').onclick=()=>setView('n');$('#vG').onclick=()=>setView('g');
+$('#tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-tm]');if(!b)return;tabMode=b.dataset.tm;tabSel=null;draw()});
+$('#tabEd').onclick=()=>{tabEdit=!tabEdit;uiTab();if(tabEdit)toast('Değiştirmek istediğin rakama dokun')};
+function uiTab(){
+  $('#vN').setAttribute('aria-pressed',view==='n');$('#vG').setAttribute('aria-pressed',view==='g');$('#tabbar').hidden=view!=='g';
+  document.querySelectorAll('[data-tm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tm===tabMode));
+  $('#tabEd').setAttribute('aria-pressed',tabEdit);$('#tabEd').textContent=tabEdit?'Düzenleme açık':'Düzenle';
+  const i=tabInfo;$('#tabHint').textContent=view!=='g'?'':!i||!i.count?'Bu elde henüz nota yok. Önce “Piyano notası” ekranında yaz.':tabEdit?'Yanlış rakama dokun, doğru teli seç. Bitince “Düzenleme açık”a tekrar dokun.':(i.dropped?i.dropped+' nota gitarda aynı anda çalınamadığı için çıkarıldı. ':'')+'Tab, piyano notasından kendiliğinden çıkar. Hata görürsen “Düzenle”.'}
 
 /* ---------- menü ---------- */
 const standalone=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
