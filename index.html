@@ -123,6 +123,9 @@ body.tab .dock{display:none}
 .w,.b{position:absolute;top:0;border:0;padding:0;touch-action:pan-x}
 .w{width:41px;height:126px;background:linear-gradient(#f4f2ec,#fffefa 70%,#e6e3da);border-radius:0 0 6px 6px;color:#555;font-size:11px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px;box-shadow:inset 0 -4px 0 #d6d2c6}
 .w.c{color:#111;font-weight:600}
+.kl{display:none;position:absolute;left:0;right:0;text-align:center;font:600 11px/1 Inter,sans-serif;font-style:normal;pointer-events:none}
+.w .kl{top:58px;color:#c8102e}.b .kl{bottom:8px;color:#f3c6cd}
+@media (hover:hover) and (pointer:fine){.kl{display:block}}
 .w.mid::after{content:"";position:absolute;top:8px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--felt)}
 .b{width:26px;height:80px;background:linear-gradient(#2a2a2a,#050505);border-radius:0 0 4px 4px;z-index:2;box-shadow:inset 0 -5px 0 #333}
 .w.on{background:#f3c6cd}.b.on{background:var(--felt)}
@@ -435,7 +438,34 @@ kb.addEventListener('pointerdown',e=>{const k=e.target.closest('[data-m]');if(!k
 const kUp=e=>{if(!kd)return;const{k,x,y,sl}=kd;kd=null;k.classList.remove('on');if(e.type==='pointerup'&&Math.abs(e.clientX-x)<12&&Math.abs(e.clientY-y)<20&&Math.abs(kbw.scrollLeft-sl)<6)press(+k.dataset.m)};
 kb.addEventListener('pointerup',kUp);kb.addEventListener('pointercancel',kUp);kb.addEventListener('pointerleave',e=>{if(kd&&e.pointerType==='mouse')kUp(e)});
 kb.addEventListener('click',e=>{if(e.detail===0){const k=e.target.closest('[data-m]');if(k)press(+k.dataset.m)}});
-function scrollKb(){const start=cur.staff==='t'?60:43;let wi=0;for(let m=LO;m<start;m++)if(isW(m))wi++;const vis=kbw.clientWidth,kw=kb.offsetWidth;kbw.scrollLeft=Math.max(0,Math.min(kw-vis,wi*KW-(vis>700?KW*3:4)))}
+function scrollKb(){labelKeys();const start=baseM();let wi=0;for(let m=LO;m<start;m++)if(isW(m))wi++;const vis=kbw.clientWidth,kw=kb.offsetWidth;kbw.scrollLeft=Math.max(0,Math.min(kw-vis,wi*KW-(vis>700?KW*3:4)))}
+
+/* ---------- bilgisayar klavyesi ---------- */
+const KM={KeyA:0,KeyW:1,KeyS:2,KeyE:3,KeyD:4,KeyF:5,KeyT:6,KeyG:7,KeyY:8,KeyH:9,KeyU:10,KeyJ:11,KeyK:12,KeyO:13,KeyL:14,KeyP:15,Semicolon:16};
+const KL={KeyA:'A',KeyW:'W',KeyS:'S',KeyE:'E',KeyD:'D',KeyF:'F',KeyT:'T',KeyG:'G',KeyY:'Y',KeyH:'H',KeyU:'U',KeyJ:'J',KeyK:'K',KeyO:'O',KeyL:'L',KeyP:'P'};
+const oct={t:0,b:0};function baseM(){return(cur.staff==='t'?60:48)+oct[cur.staff]*12}
+function labelKeys(){const b=baseM(),inv={};for(const c in KL)inv[b+KM[c]]=KL[c];kb.querySelectorAll('[data-m]').forEach(k=>{let i=k.querySelector('.kl');if(!i){i=document.createElement('i');i.className='kl';k.appendChild(i)}i.textContent=inv[+k.dataset.m]||''})}
+function flashKey(m){const k=kb.querySelector(`[data-m="${m}"]`);if(k){k.classList.add('on');setTimeout(()=>k.classList.remove('on'),150)}}
+function addToPrev(m){tone(m,audio().currentTime,.7);const t=target();if(t===null){press(m);return}mut(()=>{const n=list()[t];if(n.r){n.r=false;n.k=[m]}else if(!n.k.includes(m))n.k.push(m)})}
+function selMove(dir){const l=list();if(!l.length)return;if(dir<0)sel=sel===null?l.length-1:Math.max(0,sel-1);else{if(sel===null)return;sel=sel<l.length-1?sel+1:null}if(sel!==null){cur.d=l[sel].d;cur.dot=l[sel].dot}chordT=null;draw();ui()}
+document.addEventListener('keydown',e=>{
+  if(e.target.closest&&e.target.closest('input,select,textarea'))return;if(!ov.hidden)return;
+  if(e.ctrlKey||e.metaKey){if(e.code==='KeyZ'){e.preventDefault();$('#undoB').click()}return}
+  if(e.altKey)return;const c=e.code;
+  if(c==='Space'){e.preventDefault();if(!e.repeat)playAll();return}
+  if(view==='g'||e.repeat)return;
+  if(c in KM){e.preventDefault();const m=baseM()+KM[c];if(m<21||m>108)return;flashKey(m);if(e.shiftKey)addToPrev(m);else press(m);return}
+  const dk={Digit1:'w',Digit2:'h',Digit3:'q',Digit4:'8',Digit5:'16',Numpad1:'w',Numpad2:'h',Numpad3:'q',Numpad4:'8',Numpad5:'16'}[c];
+  if(dk){e.preventDefault();document.querySelector(`[data-d="${dk}"]`).click();return}
+  const act={KeyN:'#dotB',Period:'#dotB',NumpadDecimal:'#dotB',Digit0:'#restB',Numpad0:'#restB',KeyB:'#tieB',Backspace:'#delB',Delete:'#delB'}[c];
+  if(act){e.preventDefault();$(act).click();return}
+  if(c==='Enter'||c==='Escape'){if(sel!==null||chord){e.preventDefault();$('#doneB').click()}return}
+  if(c==='ArrowUp'){e.preventDefault();setStaff('t');return}
+  if(c==='ArrowDown'){e.preventDefault();setStaff('b');return}
+  if(c==='ArrowLeft'){e.preventDefault();selMove(-1);return}
+  if(c==='ArrowRight'){e.preventDefault();selMove(1);return}
+  if(c==='KeyZ'||c==='KeyX'){e.preventDefault();oct[cur.staff]=Math.max(-2,Math.min(2,oct[cur.staff]+(c==='KeyX'?1:-1)));scrollKb();toast('Klavye: '+SOL[0]+(Math.floor(baseM()/12)-1)+'’dan başlıyor')}
+});
 
 /* ---------- pencereler ---------- */
 const ov=$('#ov');
@@ -453,6 +483,9 @@ const showHelp=()=>dlg('Nasıl kullanılır',`<ol>
 <li>Yanlış notaya dokun, kırmızı olur. Tuşa basınca sesi, süreye basınca süresi değişir. Bitince <b>Bitti</b>.</li>
 <li><b>Gitar tabı</b>: üstten seç; sağ el, sol el ya da iki el için tab kendiliğinden çıkar. Yanlış yer varsa <b>Düzenle</b>’ye dokunup rakamı değiştir.</li>
 <li><b>Fotoğraf</b>: kitaptaki notanın fotoğrafını çek, üstte dursun; bakarak yazarsın.</li>
+<li><b>Bilgisayarda klavyeyle:</b> <b>A S D F G H J K L</b> beyaz tuşlar (Do’dan başlar), <b>W E T Y U O P</b> siyah tuşlar. Hangi harfin hangi tuş olduğu piyanonun üstünde kırmızıyla yazar.
+ <b>1 2 3 4 5</b> süre (birlik → 16’lık), <b>N</b> noktalı, <b>0</b> es, <b>B</b> bağ. <b>Shift</b> basılıyken yazdığın tuş önceki notaya eklenir (akor).
+ <b>Silme (⌫)</b> siler, <b>Ctrl+Z</b> geri alır. <b>↑ ↓</b> sağ el / sol el, <b>← →</b> notalar arasında gezer, <b>Enter</b> bitti. <b>Z X</b> oktavı aşağı / yukarı alır, <b>boşluk</b> çalar.</li>
 <li>Yazdıkların otomatik saklanır. <b>Gönder</b> ile resim veya PDF olarak WhatsApp’tan yolla.</li></ol>`);
 
 const showSettings=()=>{dlg('Ton ve ölçü',`<label class="fld">Ton (donanım)<select id="sK">${KEYS.map(k=>`<option value="${k.id}"${k.id===P.key?' selected':''}>${k.n}</option>`).join('')}</select></label>
