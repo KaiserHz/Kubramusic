@@ -376,7 +376,7 @@ function mut(fn){undo.push(JSON.stringify(P));if(undo.length>80)undo.shift();fn(
 const list=()=>P[cur.staff];
 const target=()=>sel!==null?sel:(list().length?list().length-1:null);
 function press(m){
-  tone(m,audio().currentTime,.7);
+  audio();warm();tone(m,ac.currentTime,.7);
   if(chord){
     if(chordT===null){
       if(sel!==null){chordT=sel}else{mut(()=>list().push({d:cur.d,dot:cur.dot,r:false,k:[m],tie:false}));chordT=list().length-1;return}
@@ -389,7 +389,7 @@ function press(m){
 /* ---------- ses ---------- */
 let ac,master,oscs=[],timers=[];
 function audio(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();const cp=ac.createDynamicsCompressor();master=ac.createGain();master.gain.value=.55;master.connect(cp).connect(ac.destination)}if(ac.state==='suspended')ac.resume();return ac}
-function tone(m,t,d){if(!ac)return;const f=440*2**((m-69)/12),g=ac.createGain(),end=t+Math.max(d,.12);g.connect(master);
+function synth(m,t,d){if(!ac)return;const f=440*2**((m-69)/12),g=ac.createGain(),end=t+Math.max(d,.12);g.connect(master);
   const o1=ac.createOscillator(),o2=ac.createOscillator(),g2=ac.createGain();o1.type='triangle';o2.type='sine';o1.frequency.value=f;o2.frequency.value=f*2;g2.gain.value=.25;
   o1.connect(g);o2.connect(g2).connect(g);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.4,t+.008);g.gain.setTargetAtTime(.1,t+.01,.35);g.gain.setTargetAtTime(0,end,.06);
@@ -399,14 +399,39 @@ function repBars(m,M,staves){const T=VF_().Barline.type;for(const r of P.reps||[
 const VF_=()=>window.Vex.Flow;
 function playOrder(M){const order=[],done=new Set();let m=0,guard=0;
   while(m<M&&guard++<500){order.push(m);const r=(P.reps||[]).find(r=>r.e-1===m&&!done.has(r)&&r.s<=r.e);if(r){done.add(r);m=r.s-1}else m++}return order}
-function playAll(){
-  if(playing){stop();return}audio();const spb=60/P.tempo,t0=ac.currentTime+.15,ml=mlen();playing=true;sel=null;
-  const M=Math.max(1,Math.ceil(Math.max(split(P.t).total,split(P.b).total)/ml-1e-6)),order=playOrder(M),end=order.length*ml;
-  for(const st of['t','b']){let pos=0;const ls=P[st],starts=ls.map(n=>{const p=pos;pos+=nb(n);return p});
-   order.forEach((mm,k)=>ls.forEach((n,i)=>{if(Math.floor(starts[i]/ml+1e-6)!==mm)return;const b=nb(n),start=t0+(k*ml+starts[i]-mm*ml)*spb;
-    if(!n.r){const pv=ls[i-1];n.k.forEach(m=>{if(pv&&pv.tie&&!pv.r&&pv.k.includes(m))return;let tot=b,j=i;while(ls[j].tie&&ls[j+1]&&!ls[j+1].r&&ls[j+1].k.includes(m)){j++;tot+=nb(ls[j])}tone(m,start,tot*spb*.95)})}
-    timers.push(setTimeout(()=>{play[st]=i;draw()},(start-ac.currentTime)*1000))}))}
-  timers.push(setTimeout(stop,(t0-ac.currentTime+end*spb)*1000+400));ui()}
+/* gerçek enstrüman sesleri: kuyruklu piyano (Salamander, Yamaha C5) ve naylon telli gitar */
+const PIANO_URL='https://tonejs.github.io/audio/salamander/',GTR_URL='https://gleitz.github.io/midi-js-soundfonts/FluidR3_GM/acoustic_guitar_nylon-mp3/';
+const PS=[];for(let m=21;m<=108;m+=3)PS.push(m);
+const PN=['C','Cs','D','Ds','E','F','Fs','G','Gs','A','As','B'],FN=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+const bufs=new Map(),loads=new Map(),bad=new Set();
+function src(m,inst){if(inst==='g'){const k=Math.max(40,Math.min(88,m));return{id:'g'+k,url:GTR_URL+FN[k%12]+(Math.floor(k/12)-1)+'.mp3',rate:2**((m-k)/12)}}
+  let k=PS[0];for(const p of PS)if(Math.abs(p-m)<Math.abs(k-m))k=p;return{id:'p'+k,url:PIANO_URL+PN[k%12]+(Math.floor(k/12)-1)+'.mp3',rate:2**((m-k)/12)}}
+function loadS(m,inst){const s=src(m,inst);if(bufs.has(s.id)||bad.has(s.id))return Promise.resolve();if(loads.has(s.id))return loads.get(s.id);
+  const p=fetch(s.url).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((res,rej)=>audio().decodeAudioData(a,res,rej))).then(b=>{bufs.set(s.id,b)}).catch(()=>{bad.add(s.id)}).finally(()=>loads.delete(s.id));
+  loads.set(s.id,p);return p}
+function preload(ms,inst,wait){const ps=[...new Set(ms)].map(m=>loadS(m,inst));return Promise.race([Promise.all(ps),new Promise(r=>setTimeout(r,wait||8000))])}
+function tone(m,t,d,inst){if(!ac)return;inst=inst||'p';const s=src(m,inst),b=bufs.get(s.id);
+  if(!b){synth(m,t,d);loadS(m,inst);return}
+  const n=ac.createBufferSource(),g=ac.createGain(),end=t+Math.max(d,.15),rel=inst==='g'?.25:.18;
+  n.buffer=b;n.playbackRate.value=s.rate;n.connect(g).connect(master);
+  g.gain.setValueAtTime(inst==='g'?1.3:1,t);g.gain.setTargetAtTime(0,end,rel);n.start(t);n.stop(end+rel*6);oscs.push(n);n.onended=()=>{const k=oscs.indexOf(n);if(k>=0)oscs.splice(k,1)}}
+let warmed=false;function warm(){if(warmed)return;warmed=true;const ms=[...P.t,...P.b].flatMap(n=>n.r?[]:n.k);for(let m=48;m<=84;m+=3)ms.push(m);preload(ms,'p')}
+async function playAll(){
+  if(playing){stop();return}audio();const ml=mlen(),spb=60/P.tempo,ev=[],marks=[];let M,inst;
+  if(view==='g'){inst='g';const es=tabSolve(tabMode);const endB=es.length?es[es.length-1].start+es[es.length-1].len:0;M=Math.max(1,Math.ceil(endB/ml-1e-6));
+    playOrder(M).forEach((mm,k)=>es.forEach(e=>{if(Math.floor(e.start/ml+1e-6)!==mm||!e.pos)return;const off=k*ml+e.start-mm*ml;
+      e.pos.forEach(p=>ev.push({m:OPEN[p.str]+p.fret,at:off,d:e.len}));e.items.forEach(x=>marks.push({st:x.st,i:x.i,at:off}))}))}
+  else{inst='p';M=Math.max(1,Math.ceil(Math.max(split(P.t).total,split(P.b).total)/ml-1e-6));const order=playOrder(M);
+    for(const st of['t','b']){let pos=0;const ls=P[st],starts=ls.map(n=>{const p=pos;pos+=nb(n);return p});
+      order.forEach((mm,k)=>ls.forEach((n,i)=>{if(Math.floor(starts[i]/ml+1e-6)!==mm)return;const off=k*ml+starts[i]-mm*ml;marks.push({st,i,at:off});
+        if(!n.r){const pv=ls[i-1];n.k.forEach(m=>{if(pv&&pv.tie&&!pv.r&&pv.k.includes(m))return;let tot=nb(n),j=i;while(ls[j].tie&&ls[j+1]&&!ls[j+1].r&&ls[j+1].k.includes(m)){j++;tot+=nb(ls[j])}ev.push({m,at:off,d:tot})})}}))}}
+  const total=playOrder(M).length*ml;
+  playing=true;sel=null;$('#playB').textContent='Ses yükleniyor…';
+  await preload(ev.map(e=>e.m),inst);if(!playing)return;
+  const t0=ac.currentTime+.12;
+  ev.forEach(e=>tone(e.m,t0+e.at*spb,e.d*spb*.95,inst));
+  marks.forEach(k=>timers.push(setTimeout(()=>{play[k.st]=k.i;draw()},(t0+k.at*spb-ac.currentTime)*1000)));
+  timers.push(setTimeout(stop,(t0-ac.currentTime+total*spb)*1000+600));ui()}
 function stop(){timers.forEach(clearTimeout);timers=[];oscs.slice().forEach(o=>{try{o.stop()}catch(e){}});playing=false;play={t:-1,b:-1};draw();ui()}
 
 /* ---------- arayüz ---------- */
