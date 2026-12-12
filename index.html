@@ -183,7 +183,11 @@ body.tab .dock{display:none}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const L=['c','d','e','f','g','a','b'],SEM=[0,2,4,5,7,9,11],SOL=['Do','Re','Mi','Fa','Sol','La','Si'];
-const KEYS=[{id:'C',n:'Do majör / La minör (işaretsiz)',a:{}},{id:'G',n:'Sol majör / Mi minör (1♯)',a:{f:1}},{id:'D',n:'Re majör / Si minör (2♯)',a:{f:1,c:1}},{id:'A',n:'La majör / Fa♯ minör (3♯)',a:{f:1,c:1,g:1}},{id:'F',n:'Fa majör / Re minör (1♭)',a:{b:-1}},{id:'Bb',n:'Si♭ majör / Sol minör (2♭)',a:{b:-1,e:-1}},{id:'Eb',n:'Mi♭ majör / Do minör (3♭)',a:{b:-1,e:-1,a:-1}}];
+const KEYS=[{id:'C',pc:0,n:'Do majör / La minör (işaretsiz)',a:{}},
+ {id:'G',pc:7,n:'Sol majör / Mi minör (1♯)',a:{f:1}},{id:'D',pc:2,n:'Re majör / Si minör (2♯)',a:{f:1,c:1}},{id:'A',pc:9,n:'La majör / Fa♯ minör (3♯)',a:{f:1,c:1,g:1}},
+ {id:'E',pc:4,n:'Mi majör / Do♯ minör (4♯)',a:{f:1,c:1,g:1,d:1}},{id:'B',pc:11,n:'Si majör / Sol♯ minör (5♯)',a:{f:1,c:1,g:1,d:1,a:1}},{id:'F#',pc:6,n:'Fa♯ majör / Re♯ minör (6♯)',a:{f:1,c:1,g:1,d:1,a:1,e:1}},
+ {id:'F',pc:5,n:'Fa majör / Re minör (1♭)',a:{b:-1}},{id:'Bb',pc:10,n:'Si♭ majör / Sol minör (2♭)',a:{b:-1,e:-1}},{id:'Eb',pc:3,n:'Mi♭ majör / Do minör (3♭)',a:{b:-1,e:-1,a:-1}},
+ {id:'Ab',pc:8,n:'La♭ majör / Fa minör (4♭)',a:{b:-1,e:-1,a:-1,d:-1}},{id:'Db',pc:1,n:'Re♭ majör / Si♭ minör (5♭)',a:{b:-1,e:-1,a:-1,d:-1,g:-1}}];
 const DUR={w:4,h:2,q:1,'8':.5,'16':.25},DN={w:'Birlik',h:'İkilik',q:'Dörtlük','8':'Sekizlik','16':'16’lık'};
 const REST={'4/4':['w',0],'3/4':['h',1],'2/4':['h',0],'6/8':['h',1]};
 const ACC='#c8102e',LS='pianoNota.v1';
@@ -232,7 +236,9 @@ function render(host,o){
       if(c===0){ts.addClef('treble').addKeySignature(P.key);bs.addClef('bass').addKeySignature(P.key);if(r===0){ts.addTimeSignature(P.time);bs.addTimeSignature(P.time)}}
       const last=m===M-1&&!o.edit;
       if(last){ts.setEndBarType(VF.Barline.type.END);bs.setEndBarType(VF.Barline.type.END)}
+      repBars(m,M,[ts,bs]);
       ts.setContext(ctx).draw();bs.setContext(ctx).draw();
+      if(o.edit||c===0){ctx.save();ctx.setFont('Arial',o.edit?11:12,'');ctx.setFillStyle('#8a8a8a');ctx.fillText(String(m+1),x+(c===0?4:3),ts.getYForLine(0)-24);ctx.restore()}
       const T_=VF.StaveConnector.type;
       if(c===0){new VF.StaveConnector(ts,bs).setType(T_.BRACE).setContext(ctx).draw();new VF.StaveConnector(ts,bs).setType(T_.SINGLE_LEFT).setContext(ctx).draw()}
       new VF.StaveConnector(ts,bs).setType(last?T_.BOLD_DOUBLE_RIGHT:T_.SINGLE_RIGHT).setContext(ctx).draw();
@@ -321,7 +327,7 @@ function renderTab(host,o){
   if(o.edit)tabHits=[];
   for(let r=0;r<rows;r++){let x=x0;const y=top+r*RH;
     for(let c=0;c<per;c++){const m=r*per+c;if(m>=M)break;const w=c===0?base+mod:base,stv=new VF.TabStave(x,y,w);
-      if(c===0)stv.addTabGlyph();if(m===M-1&&!o.edit)stv.setEndBarType(VF.Barline.type.END);stv.setContext(ctx).draw();
+      if(c===0)stv.addTabGlyph();if(m===M-1&&!o.edit)stv.setEndBarType(VF.Barline.type.END);repBars(m,M,[stv]);stv.setContext(ctx).draw();
       const ms=m*ml,me=ms+ml,tk=[],mine=[];let curp=ms;
       ev.forEach((e,ei)=>{if(Math.floor(e.start/ml+1e-6)!==m)return;
         for(const g of ghosts(e.start-curp))tk.push(new VF.GhostNote({duration:g}));
@@ -388,11 +394,18 @@ function tone(m,t,d){if(!ac)return;const f=440*2**((m-69)/12),g=ac.createGain(),
   o1.connect(g);o2.connect(g2).connect(g);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.4,t+.008);g.gain.setTargetAtTime(.1,t+.01,.35);g.gain.setTargetAtTime(0,end,.06);
   for(const o of[o1,o2]){o.start(t);o.stop(end+.5);oscs.push(o);o.onended=()=>{const k=oscs.indexOf(o);if(k>=0)oscs.splice(k,1)}}}
+function repBars(m,M,staves){const T=VF_().Barline.type;for(const r of P.reps||[]){if(r.e>M)continue;
+  if(r.s-1===m)staves.forEach(v=>v.setBegBarType(T.REPEAT_BEGIN));if(r.e-1===m)staves.forEach(v=>v.setEndBarType(T.REPEAT_END))}}
+const VF_=()=>window.Vex.Flow;
+function playOrder(M){const order=[],done=new Set();let m=0,guard=0;
+  while(m<M&&guard++<500){order.push(m);const r=(P.reps||[]).find(r=>r.e-1===m&&!done.has(r)&&r.s<=r.e);if(r){done.add(r);m=r.s-1}else m++}return order}
 function playAll(){
-  if(playing){stop();return}audio();const spb=60/P.tempo,t0=ac.currentTime+.15;playing=true;sel=null;let end=0;
-  for(const st of['t','b']){let pos=0;const ls=P[st];ls.forEach((n,i)=>{const b=nb(n),start=t0+pos*spb;
+  if(playing){stop();return}audio();const spb=60/P.tempo,t0=ac.currentTime+.15,ml=mlen();playing=true;sel=null;
+  const M=Math.max(1,Math.ceil(Math.max(split(P.t).total,split(P.b).total)/ml-1e-6)),order=playOrder(M),end=order.length*ml;
+  for(const st of['t','b']){let pos=0;const ls=P[st],starts=ls.map(n=>{const p=pos;pos+=nb(n);return p});
+   order.forEach((mm,k)=>ls.forEach((n,i)=>{if(Math.floor(starts[i]/ml+1e-6)!==mm)return;const b=nb(n),start=t0+(k*ml+starts[i]-mm*ml)*spb;
     if(!n.r){const pv=ls[i-1];n.k.forEach(m=>{if(pv&&pv.tie&&!pv.r&&pv.k.includes(m))return;let tot=b,j=i;while(ls[j].tie&&ls[j+1]&&!ls[j+1].r&&ls[j+1].k.includes(m)){j++;tot+=nb(ls[j])}tone(m,start,tot*spb*.95)})}
-    timers.push(setTimeout(()=>{play[st]=i;draw()},(start-ac.currentTime)*1000));pos+=b});end=Math.max(end,pos)}
+    timers.push(setTimeout(()=>{play[st]=i;draw()},(start-ac.currentTime)*1000))}))}
   timers.push(setTimeout(stop,(t0-ac.currentTime+end*spb)*1000+400));ui()}
 function stop(){timers.forEach(clearTimeout);timers=[];oscs.slice().forEach(o=>{try{o.stop()}catch(e){}});playing=false;play={t:-1,b:-1};draw();ui()}
 
@@ -541,9 +554,38 @@ $('#shareB').onclick=async()=>{
 $('#fileIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const j=JSON.parse(await f.text()),p=j.piece||j;if(!Array.isArray(p.t)||!Array.isArray(p.b))throw 0;
     const ok=n=>n&&DUR[n.d]&&Array.isArray(n.k)&&n.k.every(m=>Number.isInteger(m)&&m>=21&&m<=108);if(!p.t.every(ok)||!p.b.every(ok))throw 0;
-    mut(()=>{P={id:'p'+Date.now(),title:String(p.title||'Adsız parça').slice(0,60),key:KEYS.some(k=>k.id===p.key)?p.key:'C',time:REST[p.time]?p.time:'4/4',tempo:Math.min(200,Math.max(40,+p.tempo||90)),minM:4,
+    mut(()=>{P={id:'p'+Date.now(),title:String(p.title||'Adsız parça').slice(0,60),key:KEYS.some(k=>k.id===p.key)?p.key:'C',reps:Array.isArray(p.reps)?p.reps.filter(r=>Number.isInteger(r.s)&&Number.isInteger(r.e)&&r.s>=1&&r.e>=r.s).map(r=>({s:r.s,e:r.e})):[],time:REST[p.time]?p.time:'4/4',tempo:Math.min(200,Math.max(40,+p.tempo||90)),minM:4,
       t:p.t.map(n=>({d:n.d,dot:n.dot?1:0,r:!!n.r,k:n.k,tie:!!n.tie})),b:p.b.map(n=>({d:n.d,dot:n.dot?1:0,r:!!n.r,k:n.k,tie:!!n.tie}))}});sel=null;close();toast('Parça açıldı')}
   catch(err){toast('Bu dosya okunamadı')}};
+
+/* ---------- transpoze ---------- */
+function showTranspose(){const ck=KEYS.find(k=>k.id===P.key)||KEYS[0];let st=0;
+  const keyAt=d=>KEYS.find(k=>k.pc===((ck.pc+d)%12+12)%12);
+  const paint=()=>{const nk=keyAt(st);$('#trV').textContent=(st>0?'+':'')+st+' yarım ses';$('#trK').textContent=nk.n.split(' (')[0];
+    $('#trS').value=nk.id;$('#trOk').disabled=!st};
+  dlg('Transpoze et',`<p class="note">Bütün notaları aynı aralıkta yukarı ya da aşağı kaydırır; ton işaretleri, ses ve gitar tabı da değişir. Şu anki ton: <b>${esc(ck.n.split(' (')[0])}</b></p>
+<label class="fld">Yeni ton<select id="trS">${KEYS.map(k=>`<option value="${k.id}">${k.n}</option>`).join('')}</select></label>
+<div class="grid3"><button class="btn" data-st="-12">Oktav aşağı</button><button class="btn" data-st="-1">− Yarım ses</button><button class="btn" data-st="1">+ Yarım ses</button><button class="btn" data-st="12">Oktav yukarı</button></div>
+<p style="font-size:17px;margin:14px 0 4px"><b id="trK"></b> · <span id="trV"></span></p>
+<p class="note">Ton listesinden seçince en yakın yöne kaydırılır.</p>
+<button class="btn pri" id="trOk" style="width:100%">Uygula</button>`);
+  $('#dB').onclick=e=>{const b=e.target.closest('[data-st]');if(!b)return;st=Math.max(-24,Math.min(24,st+ +b.dataset.st));paint()};
+  $('#trS').onchange=e=>{const nk=KEYS.find(k=>k.id===e.target.value);let d=((nk.pc-ck.pc)%12+12)%12;if(d>6)d-=12;const oc=Math.round(st/12)*12;st=d+(Math.abs(oc)>=12?oc:0);paint()};
+  $('#trOk').onclick=()=>{const all=[...P.t,...P.b].flatMap(n=>n.r?[]:n.k);if(all.some(m=>m+st<21||m+st>108)){toast('Bazı notalar piyanonun dışına taşıyor; daha az kaydır');return}
+    const nk=keyAt(st);mut(()=>{P.key=nk.id;for(const n of[...P.t,...P.b]){n.k=n.k.map(m=>m+st);if(n.gs){const g={};for(const k in n.gs)g[+k+st]=n.gs[k];n.gs=g}}});close();toast('Transpoze edildi: '+nk.n.split(' (')[0])};
+  paint()}
+
+/* ---------- tekrar işareti ---------- */
+function showRepeats(){const ml=mlen(),M=Math.max(1,Math.ceil(Math.max(split(P.t).total,split(P.b).total)/ml-1e-6));P.reps=P.reps||[];
+  const opt=v=>Array.from({length:M},(_,i)=>`<option${i+1===v?' selected':''}>${i+1}</option>`).join('');
+  dlg('Tekrar işareti',`<p class="note">Seçtiğin ölçülerin başına <b>𝄆</b>, sonuna <b>𝄇</b> konur. Çalarken o kısım iki kez çalınır. Ölçü numaraları nota kâğıdında gri küçük rakamlarla yazar.</p>
+${P.reps.length?P.reps.map((r,i)=>`<div class="li"><span>${r.s}. ölçüden ${r.e}. ölçüye kadar</span><button class="btn" data-x="${i}">Kaldır</button></div>`).join(''):'<p class="note">Henüz tekrar yok.</p>'}
+<div class="grid2" style="margin-top:12px"><label class="fld">Başlangıç ölçüsü<select id="rS">${opt(1)}</select></label><label class="fld">Bitiş ölçüsü<select id="rE">${opt(M)}</select></label></div>
+<button class="btn pri" id="rOk" style="width:100%">Tekrar ekle</button>`);
+  $('#dB').onclick=e=>{const x=e.target.closest('[data-x]');if(!x)return;mut(()=>P.reps.splice(+x.dataset.x,1));showRepeats()};
+  $('#rOk').onclick=()=>{const a=+$('#rS').value,b=+$('#rE').value;if(b<a){toast('Bitiş, başlangıçtan önce olamaz');return}
+    if(P.reps.some(r=>!(b<r.s||a>r.e))){toast('Bu ölçüler başka bir tekrarla çakışıyor');return}
+    mut(()=>{P.reps.push({s:a,e:b});P.reps.sort((p,q)=>p.s-q.s)});showRepeats();toast('Tekrar eklendi')}}
 
 /* ---------- görünüm: nota / tab ---------- */
 function setView(v){if(view===v)return;view=v;sel=null;chord=false;chordT=null;tabSel=null;document.body.classList.toggle('tab',v==='g');if(v==='n')tabEdit=false;draw();ui()}
@@ -562,11 +604,12 @@ const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='M
 $('#menuB').onclick=()=>{dlg('Menü',`<div class="grid2">
 <button class="btn pri" data-a="new">Yeni parça</button><button class="btn" data-a="save">Kaydet</button>
 <button class="btn" data-a="list">Parçalarım</button><button class="btn" data-a="set">Ton, ölçü, tempo</button>
+<button class="btn" data-a="tr">Transpoze et</button><button class="btn" data-a="rep">Tekrar işareti</button>
 <button class="btn" data-a="open">Nota dosyası aç</button><button class="btn" data-a="help">Nasıl kullanılır</button>
 ${standalone()?'':'<button class="btn" data-a="inst">Uygulama olarak yükle</button>'}</div>
 <p class="note">Yazdıkların bu telefonda kendiliğinden saklanır. “Kaydet” parçayı “Parçalarım” listesine ekler.</p>`);
   $('#dB').onclick=e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;
-    if(k==='new')showNew();else if(k==='save'){saveCur();close()}else if(k==='list')showList();else if(k==='set')showSettings();else if(k==='open'){close();$('#fileIn').click()}else if(k==='help')showHelp();else if(k==='inst')showInstall()}};
+    if(k==='tr')showTranspose();else if(k==='rep')showRepeats();else if(k==='new')showNew();else if(k==='save'){saveCur();close()}else if(k==='list')showList();else if(k==='set')showSettings();else if(k==='open'){close();$('#fileIn').click()}else if(k==='help')showHelp();else if(k==='inst')showInstall()}};
 
 /* ---------- fotoğraf ---------- */
 const IMGK='pianoNota.img';let zoom=1,imgData=null;
