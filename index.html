@@ -61,7 +61,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
     <button id="menuB">Menü</button>
   </div>
   <div class="inst" id="inst" hidden><span>Bunu telefona uygulama olarak ekle</span><button class="y" id="instY">Nasıl?</button><button class="n" id="instN" aria-label="Kapat">Sonra</button></div>
-  <p class="smp" id="smp">Bu bir örnek parça. Kendi notanı yazmak için Menü → Yeni parça.</p>
+  <p class="smp" id="smp">Bu bir örnek parça. Kendi notanı yazmak için Menü → Yeni parça. “Nota + Tab” ile hepsini birlikte gör.</p>
 </header>
 
 <style>
@@ -73,11 +73,11 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .phbar button{min-width:40px;min-height:38px;border-radius:9px;border:1.5px solid var(--line);background:transparent;font-weight:600;padding:0 10px}
 .phv{max-height:34vh;overflow:auto;background:#fff;touch-action:pan-x pan-y}
 .phv img{display:block;width:100%;max-width:none}
-.paper{max-width:1240px;margin:0 auto;background:#fff;border-radius:8px;box-shadow:0 1px 0 rgba(0,0,0,.05),0 8px 24px -12px rgba(0,0,0,.35);padding:6px 4px;min-height:260px;color:#111}
+.paper{max-width:1240px;margin:0 auto;background:#fff;overflow-x:auto;border-radius:8px;box-shadow:0 1px 0 rgba(0,0,0,.05),0 8px 24px -12px rgba(0,0,0,.35);padding:6px 4px;min-height:260px;color:#111}
 .paper svg{display:block}
 .load{padding:40px 16px;text-align:center;color:#666}
 #off{position:absolute;left:-20000px;top:0;width:1100px}
-.views{display:grid;grid-template-columns:1fr 1fr;max-width:420px;margin:0 auto 8px;background:light-dark(#d6d6d3,#2a2a2c);border-radius:12px;padding:3px}
+.views{display:grid;grid-template-columns:1fr 1fr 1fr;max-width:520px;margin:0 auto 8px;background:light-dark(#d6d6d3,#2a2a2c);border-radius:12px;padding:3px}
 .views button{min-height:40px;border:0;border-radius:9px;background:transparent;font-weight:600;font-size:15px}
 .views button[aria-pressed=true]{background:light-dark(#fff,#111);box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .tabbar{max-width:1240px;margin:0 auto 8px}
@@ -89,11 +89,12 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 #tabEd[aria-pressed=true]{background:#111;border-color:#111;color:#fff}
 #tabHint{font-size:13.5px;color:var(--mut);margin:6px 2px 0}
 body.tab .dock{display:none}
+body.h .dock .g,body.h .kbw{display:none}body.h .dock{padding-top:8px}
 </style>
 <main class="main" id="main">
-  <div class="views" role="group" aria-label="Görünüm"><button id="vN" aria-pressed="true">Piyano notası</button><button id="vG" aria-pressed="false">Gitar tabı</button></div>
+  <div class="views" role="group" aria-label="Görünüm"><button id="vN" aria-pressed="true">Nota</button><button id="vG" aria-pressed="false">Gitar tabı</button><button id="vH" aria-pressed="false">Nota + Tab</button></div>
   <div class="tabbar" id="tabbar" hidden>
-    <div class="tb"><div class="seg3" role="group" aria-label="Hangi el"><button data-tm="t" aria-pressed="true">Sağ el</button><button data-tm="b" aria-pressed="false">Sol el</button><button data-tm="a" aria-pressed="false">İki el</button></div><button id="tabEd" aria-pressed="false">Düzenle</button></div>
+    <div class="tb"><div class="seg3" role="group" aria-label="Hangi el"><button data-tm="t" aria-pressed="true">Sağ el</button><button data-tm="b" aria-pressed="false">Sol el</button><button data-tm="a" aria-pressed="false">İki el</button></div><button id="tabEd" aria-pressed="false">Tabı düzenle</button></div>
     <p id="tabHint"></p>
   </div>
   <section class="ph" id="ph" hidden aria-label="Kitaptaki nota fotoğrafı">
@@ -118,6 +119,7 @@ body.tab .dock{display:none}
 .stat span{flex:1}
 .stat button{min-height:32px;border-radius:8px;border:0;background:#f4f2ec;color:#111;font-weight:600;padding:0 14px}
 .stat button[hidden]{display:none}
+.stat .sa{background:#2c2c2c;color:#fff;padding:0 11px}
 .kbw{overflow-x:auto;background:#0a0a0a;padding:0 0 calc(6px + env(safe-area-inset-bottom));touch-action:pan-x;scrollbar-width:thin}
 .kb{position:relative;height:128px;margin:0 auto}
 .w,.b{position:absolute;top:0;border:0;padding:0;touch-action:pan-x}
@@ -143,7 +145,7 @@ body.tab .dock{display:none}
     <button class="d" id="delB">Sil</button>
     <button class="d" id="undoB">Geri al</button>
   </div>
-  <div class="stat"><span id="stat"></span><button id="doneB" hidden>Bitti</button></div>
+  <div class="stat"><span id="stat"></span><button id="chB" class="sa" hidden>Akor adı</button><button id="lyB" class="sa" hidden>Söz</button><button id="doneB" hidden>Bitti</button></div>
   <div class="kbw" id="kbw"><div class="kb" id="kb"></div></div>
 </footer>
 
@@ -166,6 +168,10 @@ body.tab .dock{display:none}
 .note{font-size:14px;color:var(--mut);margin:6px 0}
 .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}
 .grid3 .btn{padding:0 8px;font-size:14px}
+.mw{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.chq{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin:8px 0 12px}.chq .btn{padding:0 4px}
+.ck{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}.ck input{width:22px;height:22px;accent-color:var(--felt)}
+h4{margin:16px 0 6px;font-size:15px}
 .tg{padding:8px 0 12px;border-bottom:1px solid var(--line)}.tg p{margin:0 0 8px}
 .sheet ol{padding-left:20px;margin:0}.sheet li{margin:0 0 8px}
 .toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;border:1px solid #333}
@@ -199,13 +205,16 @@ const blank=()=>({id:'p'+Date.now(),title:'Yeni parça',key:'C',time:'4/4',tempo
 
 let store={draft:null,list:[]};
 try{store=Object.assign(store,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
-let P=store.draft||sample();
+const MENDIL_SRC={"title":"Mendilimin Yeşili","sub":"Aman Doktor","by":"Notasyon: Musa Çetiner","key":"C","time":"4/4","tempo":84,"acc":"b","go":-12,"fin":true,"reps":[{"s":1,"e":4},{"s":10,"e":13}],"voltas":[{"s":4,"e":4,"n":1},{"s":5,"e":5,"n":2},{"s":13,"e":13,"n":1}],"t":[{"d":"q","dot":0,"r":true,"k":[],"tie":false,"ch":"C"},{"d":"8","dot":0,"r":false,"k":[76],"tie":false,"gs":{"76":1}},{"d":"8","dot":0,"r":false,"k":[77],"tie":false,"gs":{"77":1}},{"d":"8","dot":0,"r":false,"k":[79],"tie":false,"gs":{"79":1}},{"d":"16","dot":0,"r":false,"k":[77],"tie":false,"gs":{"77":1}},{"d":"16","dot":0,"r":false,"k":[76],"tie":false,"gs":{"76":1}},{"d":"16","dot":0,"r":false,"k":[77],"tie":false,"gs":{"77":1}},{"d":"16","dot":0,"r":false,"k":[76],"tie":false,"gs":{"76":1}},{"d":"16","dot":0,"r":false,"k":[73],"tie":false,"gs":{"73":2}},{"d":"16","dot":0,"r":false,"k":[72],"tie":false,"gs":{"72":2}},{"d":"8","dot":0,"r":false,"k":[72],"tie":false,"gs":{"72":2},"ch":"Bbm"},{"d":"16","dot":0,"r":false,"k":[73],"tie":false,"gs":{"73":2}},{"d":"16","dot":0,"r":false,"k":[76],"tie":false,"gs":{"76":1}},{"d":"16","dot":0,"r":false,"k":[73],"tie":false,"gs":{"73":2}},{"d":"16","dot":0,"r":false,"k":[72],"tie":false,"gs":{"72":2}},{"d":"16","dot":0,"r":false,"k":[73],"tie":false,"gs":{"73":2}},{"d":"16","dot":0,"r":false,"k":[71],"tie":false,"gs":{"71":2}},{"d":"8","dot":0,"r":false,"k":[72],"tie":false,"gs":{"72":2},"ch":"Am"},{"d":"16","dot":0,"r":false,"k":[70],"tie":false,"gs":{"70":3}},{"d":"16","dot":0,"r":false,"k":[69],"tie":false,"gs":{"69":3}},{"d":"q","dot":0,"r":false,"k":[69],"tie":false,"gs":{"69":3}},{"d":"16","dot":0,"r":false,"k":[76],"tie":false,"gs":{"76":1},"ch":"C"},{"d":"16","dot":0,"r":false,"k":[77],"tie":false,"gs":{"77":1}},{"d":"16","dot":0,"r":false,"k":[77],"tie":false,"gs":{"77":1}},{"d":"16","dot":0,"r":false,"k":[76],"tie":false,"gs":{"76":1}},{"d":"16","dot":0,"r":false,"k":[76],"tie":false,"gs":{"76":1}},{"d":"16","dot":0,"r":false,"k":[73],"tie":false,"gs":{"73":2}},{"d":"16","dot":0,"r":false,"k":[73],"tie":false,"gs":{"73":2}},{"d":"16","dot":0,"r":false,"k":[72],"tie":false,"gs":{"72":2}},{"d":"16","dot":0,"r":false,"k":[73],"tie":false,"gs":{"73":2},"ch":"Bbm"},{"d":"16","dot":0,"r":false,"k":[72],"tie":false,"gs":{"72":2}},{"d":"8","dot":0,"r":false,"k":[71],"tie":false,"gs":{"71":2}},{"d":"16","dot":0,"r":false,"k":[72],"tie":false,"gs":{"72":2}},{"d":"16","dot":0,"r":false,"k":[70],"tie":false,"gs":{"70":3}},{"d":"16","dot":0,"r":false,"k":[70],"tie":false,"gs":{"70":3}},{"d":"16","dot":0,"r":false,"k":[69],"tie":false,"gs":{"69":3}},{"d":"q","dot":1,"r":false,"k":[69],"tie":false,"gs":{"69":3},"ch":"Am"},{"d":"16","dot":0,"r":false,"k":[69],"tie":false,"gs":{"69":3}},{"d":"16","dot":0,"r":false,"k":[71],"tie":false,"gs":{"71":2}},{"d":"16","dot":0,"r":false,"k":[72],"tie":false,"gs":{"72":2}},{"d":"16","dot":0,"r":false,"k":[73],"tie":false,"gs":{"73":2}},{"d":"16","dot":0,"r":false,"k":[71],"tie":false,"gs":{"71":2}},{"d":"16","dot":0,"r":false,"k":[73],"tie":false,"gs":{"73":2}},{"d":"q","dot":0,"r":false,"k":[72],"tie":false,"gs":{"72":2}},{"d":"q","dot":1,"r":false,"k":[69],"tie":false,"gs":{"69":3},"ch":"Am"},{"d":"16","dot":0,"r":false,"k":[69],"tie":false,"gs":{"69":3}},{"d":"16","dot":0,"r":false,"k":[70],"tie":false,"gs":{"70":3}},{"d":"16","dot":0,"r":false,"k":[72],"tie":false,"gs":{"72":2}},{"d":"16","dot":0,"r":false,"k":[70],"tie":false,"gs":{"70":3}},{"d":"16","dot":0,"r":false,"k":[69],"tie":false,"gs":{"69":3}},{"d":"16","dot":0,"r":false,"k":[70],"tie":false,"gs":{"70":3}},{"d":"q","dot":0,"r":false,"k":[69],"tie":false,"gs":{"69":3}},{"d":"8","dot":0,"r":false,"k":[69],"tie":false,"gs":{"69":3},"ch":"Am","ly":"Men"},{"d":"16","dot":0,"r":false,"k":[69],"tie":false,"gs":{"69":3},"ly":"di"},{"d":"16","dot":0,"r":false,"k":[67],"tie":false,"gs":{"67":3}},{"d":"8","dot":0,"r":false,"k":[69],"tie":false,"gs":{"69":3},"ly":"li"},{"d":"8","dot":0,"r":false,"k":[71],"tie":false,"gs":{"71":2},"ly":"mi"},{"d":"q","dot":0,"r":false,"k":[72],"tie":false,"gs":{"72":2},"ch":"C","ly":"ye"},{"d":"8","dot":0,"r":false,"k":[73],"tie":false,"gs":{"73":2},"ly":"şi"},{"d":"16","dot":0,"r":false,"k":[72],"tie":false,"gs":{"72":2}},{"d":"16","dot":0,"r":false,"k":[71],"tie":false,"gs":{"71":2}},{"d":"q","dot":0,"r":false,"k":[72],"tie":false,"gs":{"72":2},"ch":"C","ly":"li"},{"d":"8","dot":0,"r":false,"k":[73],"tie":false,"gs":{"73":2},"ly":"a"},{"d":"8","dot":0,"r":false,"k":[73],"tie":false,"gs":{"73":2},"ly":"man"},{"d":"16","dot":0,"r":false,"k":[71],"tie":false,"gs":{"71":2},"ch":"Am","ly":"a"},{"d":"16","dot":0,"r":false,"k":[72],"tie":false,"gs":{"72":2}},{"d":"16","dot":0,"r":false,"k":[70],"tie":false,"gs":{"70":3}},{"d":"16","dot":0,"r":false,"k":[69],"tie":false,"gs":{"69":3}},{"d":"q","dot":0,"r":false,"k":[69],"tie":false,"gs":{"69":3},"ly":"man"},{"d":"8","dot":0,"r":false,"k":[69],"tie":false,"gs":{"69":3},"ch":"Am","ly":"Ben"},{"d":"16","dot":0,"r":false,"k":[69],"tie":false,"gs":{"69":3},"ly":"kay"},{"d":"16","dot":0,"r":false,"k":[67],"tie":false,"gs":{"67":3},"ly":"bet"},{"d":"8","dot":0,"r":false,"k":[69],"tie":false,"gs":{"69":3},"ly":"tim"},{"d":"8","dot":0,"r":false,"k":[71],"tie":false,"gs":{"71":2},"ly":"e"},{"d":"q","dot":0,"r":false,"k":[72],"tie":false,"gs":{"72":2},"ly":"şim"},{"d":"8","dot":0,"r":false,"k":[73],"tie":false,"gs":{"73":2}},{"d":"16","dot":0,"r":false,"k":[72],"tie":false,"gs":{"72":2}},{"d":"16","dot":0,"r":false,"k":[71],"tie":false,"gs":{"71":2}},{"d":"q","dot":1,"r":false,"k":[72],"tie":false,"gs":{"72":2},"ch":"C","ly":"mi"},{"d":"16","dot":0,"r":false,"k":[72],"tie":false,"gs":{"72":2},"ly":"(saz)"},{"d":"16","dot":0,"r":false,"k":[73],"tie":false,"gs":{"73":2}},{"d":"16","dot":0,"r":false,"k":[72],"tie":false,"gs":{"72":2}},{"d":"16","dot":0,"r":false,"k":[71],"tie":false,"gs":{"71":2}},{"d":"16","dot":0,"r":false,"k":[69],"tie":false,"gs":{"69":3}},{"d":"16","dot":0,"r":false,"k":[71],"tie":false,"gs":{"71":2}},{"d":"q","dot":0,"r":false,"k":[72],"tie":false,"gs":{"72":2}},{"d":"q","dot":0,"r":true,"k":[],"tie":false,"ch":"C"},{"d":"8","dot":0,"r":false,"k":[76],"tie":false,"gs":{"76":1},"ly":"Al"},{"d":"8","dot":0,"r":false,"k":[77],"tie":false,"gs":{"77":1},"ly":"bu"},{"d":"8","dot":0,"r":false,"k":[79],"tie":false,"gs":{"79":1},"ly":"men"},{"d":"16","dot":0,"r":false,"k":[77],"tie":false,"gs":{"77":1}},{"d":"16","dot":0,"r":false,"k":[76],"tie":false,"gs":{"76":1}},{"d":"16","dot":0,"r":false,"k":[77],"tie":false,"gs":{"77":1},"ly":"dil"},{"d":"16","dot":0,"r":false,"k":[76],"tie":false,"gs":{"76":1}},{"d":"16","dot":0,"r":false,"k":[73],"tie":false,"gs":{"73":2}},{"d":"16","dot":0,"r":false,"k":[72],"tie":false,"gs":{"72":2}},{"d":"8","dot":0,"r":false,"k":[72],"tie":false,"gs":{"72":2},"ch":"Bbm","ly":"sen"},{"d":"16","dot":0,"r":false,"k":[73],"tie":false,"gs":{"73":2},"ly":"de"},{"d":"16","dot":0,"r":false,"k":[76],"tie":false,"gs":{"76":1}},{"d":"16","dot":0,"r":false,"k":[73],"tie":false,"gs":{"73":2}},{"d":"16","dot":0,"r":false,"k":[72],"tie":false,"gs":{"72":2}},{"d":"16","dot":0,"r":false,"k":[73],"tie":false,"gs":{"73":2}},{"d":"16","dot":0,"r":false,"k":[71],"tie":false,"gs":{"71":2}},{"d":"8","dot":0,"r":false,"k":[72],"tie":false,"gs":{"72":2},"ch":"Am","ly":"dur"},{"d":"16","dot":0,"r":false,"k":[71],"tie":false,"gs":{"71":2}},{"d":"16","dot":0,"r":false,"k":[69],"tie":false,"gs":{"69":3}},{"d":"q","dot":0,"r":false,"k":[69],"tie":false,"gs":{"69":3},"ly":"sun"},{"d":"8","dot":0,"r":false,"k":[76],"tie":false,"gs":{"76":1},"ch":"C","ly":"Sil"},{"d":"16","dot":0,"r":false,"k":[77],"tie":false,"gs":{"77":1},"ly":"gö"},{"d":"16","dot":0,"r":false,"k":[76],"tie":false,"gs":{"76":1},"ly":"zü"},{"d":"16","dot":0,"r":false,"k":[76],"tie":false,"gs":{"76":1},"ly":"nün"},{"d":"16","dot":0,"r":false,"k":[73],"tie":false,"gs":{"73":2},"ly":"ya"},{"d":"16","dot":0,"r":false,"k":[73],"tie":false,"gs":{"73":2}},{"d":"16","dot":0,"r":false,"k":[72],"tie":false,"gs":{"72":2}},{"d":"16","dot":0,"r":false,"k":[73],"tie":false,"gs":{"73":2},"ch":"Bbm","ly":"şı"},{"d":"16","dot":0,"r":false,"k":[72],"tie":false,"gs":{"72":2}},{"d":"8","dot":0,"r":false,"k":[71],"tie":false,"gs":{"71":2}},{"d":"8","dot":0,"r":false,"k":[72],"tie":false,"gs":{"72":2}},{"d":"16","dot":0,"r":false,"k":[70],"tie":false,"gs":{"70":3}},{"d":"16","dot":0,"r":false,"k":[69],"tie":false,"gs":{"69":3}},{"d":"q","dot":1,"r":false,"k":[69],"tie":false,"gs":{"69":3},"ch":"Am","ly":"nı"},{"d":"16","dot":0,"r":false,"k":[69],"tie":false,"gs":{"69":3},"ly":"(saz)"},{"d":"16","dot":0,"r":false,"k":[71],"tie":false,"gs":{"71":2}},{"d":"16","dot":0,"r":false,"k":[72],"tie":false,"gs":{"72":2}},{"d":"16","dot":0,"r":false,"k":[73],"tie":false,"gs":{"73":2}},{"d":"16","dot":0,"r":false,"k":[71],"tie":false,"gs":{"71":2}},{"d":"16","dot":0,"r":false,"k":[73],"tie":false,"gs":{"73":2}},{"d":"q","dot":0,"r":false,"k":[72],"tie":false,"gs":{"72":2}}],"b":[]};
+const MENDIL=()=>Object.assign(JSON.parse(JSON.stringify(MENDIL_SRC)),{id:'ornek-mendil'});
+const EXAMPLES=[{t:'Mendilimin Yeşili',d:'Nota, gitar tabı, akorlar ve sözler (fotoğraftan, 1–13. ölçüler)',f:MENDIL},{t:'Neşeye Övgü',d:'Sağ el melodi, sol el akorlar',f:sample}];
+let P=store.draft&&store.draft.id!=='ornek'?store.draft:MENDIL();
 let view='n',tabMode='t',tabEdit=false,tabInfo=null,cur={staff:'t',d:'q',dot:0},sel=null,chord=false,chordT=null,undo=[],play={t:-1,b:-1},hits=[],bands=[],ready=false,playing=false;
 const persist=()=>{store.draft=P;try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){}};
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
 
 function spell(m,kid){
-  const ks=(KEYS.find(k=>k.id===kid)||KEYS[0]).a,sharp=!Object.values(ks).some(v=>v<0),c=[];
+  const ks=(KEYS.find(k=>k.id===kid)||KEYS[0]).a,sharp=P.acc==='#'?true:P.acc==='b'?false:!Object.values(ks).some(v=>v<0),c=[];
   for(let i=0;i<7;i++)for(const d of[-1,0,1]){const r=m-SEM[i]-d;if((r%12+12)%12===0)c.push({i,d,o:r/12-1})}
   const kd=i=>ks[L[i]]||0;
   let p=c.find(x=>x.d===kd(x.i));if(p)return{...p,a:''};
@@ -213,36 +222,79 @@ function spell(m,kid){
   p=c.find(x=>x.d===(sharp?1:-1))||c[0];return{...p,a:p.d>0?'#':p.d<0?'b':'n'};
 }
 const mlen=()=>{const[n,d]=P.time.split('/').map(Number);return n*4/d};
-function split(list){const ml=mlen(),out=[];let pos=0;list.forEach((n,i)=>{const mi=Math.floor(pos/ml+1e-6);(out[mi]=out[mi]||[]).push(i);pos+=nb(n)});return{out,total:pos}}
+function split(list){const ml=mlen(),out=[],starts=[];let pos=0;list.forEach((n,i)=>{starts[i]=pos;const mi=Math.floor(pos/ml+1e-6);(out[mi]=out[mi]||[]).push(i);pos+=nb(n)});return{out,total:pos,starts}}
+/* her ölçünün ihtiyaç duyduğu genişlik: yoğun ölçüler daha geniş olur, satıra sığmayan alt satıra iner */
+function needN(m,T,B,showB){const on=new Map();
+  for(const[k,S]of[['t',T],['b',B]]){if(k==='b'&&!showB)continue;(S.out[m]||[]).forEach(i=>{const n=P[k][i];let w=n.d==='16'||n.d==='32'?21:24;
+    if(!n.r&&n.k.some(q=>spell(q,P.key).a))w+=9;if(n.dot)w+=6;if(n.ly)w=Math.max(w,n.ly.length*7+8);if(n.ch)w=Math.max(w,chTxt(n.ch).length*9+6);
+    const key=Math.round(S.starts[i]*1000);on.set(key,Math.max(on.get(key)||0,w))})}
+  let s=0;on.forEach(v=>s+=v);return Math.max(90,s+20)}
+function layoutRows(M,need,mod,avail,maxPer){const rows=[];let row=[],sum=0;
+  for(let m=0;m<M;m++){const n=need(m),md=mod(rows.length,row.length);
+    if(row.length&&(sum+n+md>avail||row.length>=maxPer)){rows.push(row);row=[];sum=0}
+    const md2=mod(rows.length,row.length);row.push({m,n,mod:md2});sum+=n+md2}
+  if(row.length)rows.push(row);
+  let wide=avail;
+  rows.forEach((rw,ri)=>{const tot=rw.reduce((a,x)=>a+x.n,0),mods=rw.reduce((a,x)=>a+x.mod,0),rw_=rw.length===1&&tot+mods>avail*1.12?tot+mods:avail;wide=Math.max(wide,rw_);let f=(rw_-mods)/tot;
+    if(ri===rows.length-1&&rows.length>1)f=Math.min(f,1.3);rw.forEach(x=>x.w=x.n*f+x.mod)});
+  return{rows,wide}}
 function ghosts(b){const r=[];for(const[d,v]of[['w',4],['h',2],['q',1],['8',.5],['16',.25],['32',.125]])while(b>=v-1e-6){r.push(d);b-=v}return r}
 
 /* ---------- nota çizimi ---------- */
+const durOf=b=>{for(const[d,v]of[['w',4],['h',2],['q',1],['8',.5],['16',.25],['32',.125]])if(b>=v-1e-6)return[d,v];return['32',.125]};
+const chTxt=s=>String(s).replace(/^([A-G])b/,'$1♭').replace(/^([A-G])#/,'$1♯').replace(/\/([A-G])b/,'/$1♭').replace(/\/([A-G])#/,'/$1♯');
+function contentM(){const ml=mlen();return Math.ceil(Math.max(split(P.t).total,split(P.b).total)/ml-1e-6)}
+function finM(){return P.fin===false?-1:contentM()-1}
+function voltaFor(m){for(const v of P.voltas||[]){if(m<v.s-1||m>v.e-1)continue;const T=window.Vex.Flow.Volta.type;
+  return{type:v.s===v.e?T.BEGIN_END:m===v.s-1?T.BEGIN:m===v.e-1?T.END:T.MID,label:v.n+'.'}}return null}
+function tabTicks(VF,ev,m,ml,o,stv){const ms=m*ml,me=ms+ml,tk=[],mine=[];let curp=ms;
+  ev.forEach((e,ei)=>{if(Math.floor(e.start/ml+1e-6)!==m)return;
+    for(const g of ghosts(e.start-curp))tk.push(new VF.GhostNote({duration:g}));
+    const len=Math.max(.125,Math.min(e.len,me-e.start)),dv=durOf(len);let n;
+    if(e.pos&&e.pos.length){n=new VF.TabNote({positions:e.pos.map(p=>({str:p.str,fret:p.fret})),duration:dv[0]});
+      if(o.edit&&(tabSel===e.start||e.items.some(x=>play[x.st]===x.i)))n.setStyle({fillStyle:ACC,strokeStyle:ACC});mine.push([ei,n])}
+    else n=new VF.GhostNote({duration:dv[0]});
+    tk.push(n);for(const g of ghosts(len-dv[1]))tk.push(new VF.GhostNote({duration:g}));curp=e.start+len});
+  for(const g of ghosts(Math.max(0,me-curp)))tk.push(new VF.GhostNote({duration:g}));
+  tk.forEach(n=>n.setStave(stv));return{tk,mine}}
+const AJ=()=>{const A=window.Vex.Flow.Annotation;return A.VerticalJustify||{TOP:1,BOTTOM:3}};
+function annot(v,n){try{if(n.ch){const a=new window.Vex.Flow.Annotation(chTxt(n.ch));a.setFont('Arial',15,'bold');a.setVerticalJustification(AJ().TOP);v.addModifier(a,0)}
+  if(n.ly){const a=new window.Vex.Flow.Annotation(n.ly);a.setFont('Arial',13,'normal');a.setVerticalJustification(AJ().BOTTOM);v.addModifier(a,0)}}catch(e){}}
+
+/* nota (o.tab ile altına gitar tabı) */
 function render(host,o){
   const VF=window.Vex.Flow;host.innerHTML='';
-  const ml=mlen(),T=split(P.t),B=split(P.b);
-  let M=o.edit?Math.max(P.minM||4,Math.floor(T.total/ml+1e-6)+1,Math.floor(B.total/ml+1e-6)+1):Math.max(1,Math.ceil(T.total/ml-1e-6),Math.ceil(B.total/ml-1e-6));
+  const ml=mlen(),T=split(P.t),B=split(P.b),CM=contentM(),FM=finM();
+  let M=o.edit?Math.max(P.minM||4,Math.floor(T.total/ml+1e-6)+1,Math.floor(B.total/ml+1e-6)+1):Math.max(1,CM);
   M=Math.max(M,T.out.length,B.out.length);
-  const per=o.per,rows=Math.ceil(M/per),top=o.title?96:4,RH=236,W=o.W,H=top+rows*RH;
-  const rd=new VF.Renderer(host,VF.Renderer.Backends.SVG);rd.resize(W,H);const ctx=rd.getContext();
-  const x0=22,avail=W-x0-6;
+  const showB=!o.tab||P.b.length>0||(o.edit&&cur.staff==='b'),hasCh=[...P.t,...P.b].some(n=>n.ch),lyT=P.t.some(n=>n.ly),lyB=P.b.some(n=>n.ly);
+  const ev=o.tab?tabSolve(o.mode):null;
+  const yT=hasCh?22:0,yB=yT+108+(lyT?26:0),yX=(showB?yB+(lyB?26:0):yT+(lyT?26:0))+112,RH=(o.tab?yX+118:(showB?yB+128+(lyB?24:0):yT+130+(lyT?24:0)))+(P.voltas&&P.voltas.length?10:0);
+  const x0=22;
   const modW=t=>{const s=new VF.Stave(0,0,400);s.addClef('treble').addKeySignature(P.key);if(t)s.addTimeSignature(P.time);return s.getNoteStartX()-s.getX()};
   const mw=[modW(false),modW(true)],[nn,dd]=P.time.split('/').map(Number);
-  const sn={t:[],b:[]};if(o.edit){hits=[];bands=[]}
+  const LY=layoutRows(M,m=>needN(m,T,B,showB),(r,c)=>c===0?mw[r===0?1:0]:0,o.W-x0-6,o.per+1),rows=LY.rows.length;
+  const top=o.title?118:6,W=Math.ceil(LY.wide+x0+6),H=top+rows*RH;
+  const rd=new VF.Renderer(host,VF.Renderer.Backends.SVG);rd.resize(W,H);const ctx=rd.getContext();
+  const sn={t:[],b:[]};if(o.edit){hits=[];bands=[];if(o.tab)tabHits=[]}
+  const vOff=P.voltas&&P.voltas.length?10:0;
   for(let r=0;r<rows;r++){
-    const rm=mw[r===0?1:0],base=(avail-rm)/per;let x=x0;const y=top+r*RH;
-    for(let c=0;c<per;c++){
-      const m=r*per+c;if(m>=M)break;
-      const w=c===0?base+rm:base,ts=new VF.Stave(x,y,w),bs=new VF.Stave(x,y+108,w);
-      if(c===0){ts.addClef('treble').addKeySignature(P.key);bs.addClef('bass').addKeySignature(P.key);if(r===0){ts.addTimeSignature(P.time);bs.addTimeSignature(P.time)}}
-      const last=m===M-1&&!o.edit;
-      if(last){ts.setEndBarType(VF.Barline.type.END);bs.setEndBarType(VF.Barline.type.END)}
-      repBars(m,M,[ts,bs]);
-      ts.setContext(ctx).draw();bs.setContext(ctx).draw();
-      if(o.edit||c===0){ctx.save();ctx.setFont('Arial',o.edit?11:12,'');ctx.setFillStyle('#8a8a8a');ctx.fillText(String(m+1),x+(c===0?4:3),ts.getYForLine(0)-24);ctx.restore()}
+    let x=x0;const y=top+r*RH+vOff,RW=LY.rows[r];
+    for(let c=0;c<RW.length;c++){
+      const m=RW[c].m,w=RW[c].w,ts=new VF.Stave(x,y+yT,w),bs=showB?new VF.Stave(x,y+yB,w):null,xs=o.tab?new VF.TabStave(x,y+yX,w):null;
+      const all=[ts,bs,xs].filter(Boolean),stf=[ts,bs].filter(Boolean);
+      if(c===0){ts.addClef('treble').addKeySignature(P.key);if(bs)bs.addClef('bass').addKeySignature(P.key);if(xs)xs.addTabGlyph();if(r===0)stf.forEach(s=>s.addTimeSignature(P.time))}
+      const fin=m===FM||(!o.edit&&m===M-1&&P.fin!==false);
+      if(fin)all.forEach(s=>s.setEndBarType(VF.Barline.type.END));
+      repBars(m,M,all);
+      try{const vt=voltaFor(m);if(vt)ts.setVoltaType(vt.type,vt.label,hasCh?-16:0)}catch(e){}
+      const ns=Math.max(...all.map(s=>s.getNoteStartX()));try{if(all.length>1)all.forEach(s=>s.setNoteStartX(ns))}catch(e){}
+      all.forEach(s=>s.setContext(ctx).draw());
+      if(o.edit||c===0){ctx.save();ctx.setFont('Arial',o.edit?11:12,'');ctx.setFillStyle('#8a8a8a');ctx.fillText(String(m+1),x+(c===0?4:3),ts.getYForLine(0)-(hasCh?36:24));ctx.restore()}
       const T_=VF.StaveConnector.type;
-      if(c===0){new VF.StaveConnector(ts,bs).setType(T_.BRACE).setContext(ctx).draw();new VF.StaveConnector(ts,bs).setType(T_.SINGLE_LEFT).setContext(ctx).draw()}
-      new VF.StaveConnector(ts,bs).setType(last?T_.BOLD_DOUBLE_RIGHT:T_.SINGLE_RIGHT).setContext(ctx).draw();
-      if(o.edit&&c===0)bands.push({st:'t',yc:ts.getYForLine(2)},{st:'b',yc:bs.getYForLine(2)});
+      if(bs){if(c===0)new VF.StaveConnector(ts,bs).setType(T_.BRACE).setContext(ctx).draw();new VF.StaveConnector(ts,bs).setType(fin?T_.BOLD_DOUBLE_RIGHT:T_.SINGLE_RIGHT).setContext(ctx).draw()}
+      if(c===0)new VF.StaveConnector(ts,all[all.length-1]).setType(T_.SINGLE_LEFT).setContext(ctx).draw();
+      if(o.edit&&c===0){bands.push({st:'t',yc:ts.getYForLine(2)});if(bs)bands.push({st:'b',yc:bs.getYForLine(2)})}
       const mk=(st,list,idxs,stave)=>{
         const clef=st==='t'?'treble':'bass',rk=st==='t'?'b/4':'d/3';
         if(!idxs.length){const[d,dot]=REST[P.time];const n=new VF.StaveNote({clef,keys:[rk],duration:d+(dot?'d':'')+'r'});if(dot)VF.Dot.buildAndAttach([n],{all:true});if(o.edit)n.setStyle({fillStyle:'#c4c4c4',strokeStyle:'#c4c4c4'});return{arr:[n],real:[],beats:DUR[d]*(dot?1.5:1)}}
@@ -252,24 +304,27 @@ function render(host,o){
           const v=new VF.StaveNote({clef,keys,duration:n.d+(n.dot?'d':'')+(n.r?'r':''),auto_stem:true});
           acc.forEach((a,j)=>{if(a)v.addModifier(new VF.Accidental(a),j)});
           if(n.dot)VF.Dot.buildAndAttach([v],{all:true});
+          annot(v,n);
           if(o.edit&&((cur.staff===st&&sel===i)||play[st]===i))v.setStyle({fillStyle:ACC,strokeStyle:ACC});
           arr.push(v);real.push([i,v]);sn[st][i]={v,row:r}});
         return{arr,real,beats}};
-      const tt=mk('t',P.t,T.out[m]||[],ts),bb=mk('b',P.b,B.out[m]||[],bs);
-      const target=Math.max(ml,tt.beats,bb.beats);
+      const tt=mk('t',P.t,T.out[m]||[],ts),bb=bs?mk('b',P.b,B.out[m]||[],bs):null,xx=xs?tabTicks(VF,ev,m,ml,o,xs):null;
+      const target=Math.max(ml,tt.beats,bb?bb.beats:0);
       for(const g of ghosts(target-tt.beats))tt.arr.push(new VF.GhostNote({duration:g}));
-      for(const g of ghosts(target-bb.beats))bb.arr.push(new VF.GhostNote({duration:g}));
-      tt.arr.forEach(n=>n.setStave(ts));bb.arr.forEach(n=>n.setStave(bs));
-      const tv=new VF.Voice({num_beats:nn,beat_value:dd}).setMode(VF.Voice.Mode.SOFT).addTickables(tt.arr);
-      const bv=new VF.Voice({num_beats:nn,beat_value:dd}).setMode(VF.Voice.Mode.SOFT).addTickables(bb.arr);
+      if(bb)for(const g of ghosts(target-bb.beats))bb.arr.push(new VF.GhostNote({duration:g}));
+      if(xx)for(const g of ghosts(target-ml))xx.tk.push(new VF.GhostNote({duration:g}));
+      tt.arr.forEach(n=>n.setStave(ts));if(bb)bb.arr.forEach(n=>n.setStave(bs));if(xx)xx.tk.forEach(n=>n.setStave(xs));
+      const mv=a=>new VF.Voice({num_beats:nn,beat_value:dd}).setMode(VF.Voice.Mode.SOFT).addTickables(a);
+      const tv=mv(tt.arr),bv=bb?mv(bb.arr):null,xv=xx?mv(xx.tk):null,vs=[tv,bv,xv].filter(Boolean);
       const beam=list=>{try{return VF.Beam.generateBeams(list.map(p=>p[1]),{groups:VF.Beam.getDefaultBeamGroups(P.time)})}catch(e){return[]}};
-      const tbm=beam(tt.real),bbm=beam(bb.real);
-      new VF.Formatter().joinVoices([tv]).joinVoices([bv]).format([tv,bv],Math.max(40,w-(ts.getNoteStartX()-x)-14));
-      tv.draw(ctx,ts);bv.draw(ctx,bs);
-      [...tbm,...bbm].forEach(b=>b.setContext(ctx).draw());
+      const bms=[...beam(tt.real),...(bb?beam(bb.real):[])];
+      const fm=new VF.Formatter();vs.forEach(v=>fm.joinVoices([v]));fm.format(vs,Math.max(40,x+w-ns-14));
+      tv.draw(ctx,ts);if(bv)bv.draw(ctx,bs);if(xv)xv.draw(ctx,xs);
+      bms.forEach(b=>b.setContext(ctx).draw());
       if(o.edit){
-        for(const[st,info,stv]of[['t',tt,ts],['b',bb,bs]])info.real.forEach(([i,v])=>hits.push({st,i,x:v.getAbsoluteX(),y1:stv.getYForLine(0)-40,y2:stv.getYForLine(4)+40}));
-        if(sel===null&&!playing){const S=cur.staff==='t'?T:B,stv=cur.staff==='t'?ts:bs,info=cur.staff==='t'?tt:bb;
+        for(const[st,info,stv]of[['t',tt,ts],['b',bb,bs]])if(info)info.real.forEach(([i,v])=>hits.push({st,i,x:v.getAbsoluteX(),y1:stv.getYForLine(0)-40,y2:stv.getYForLine(4)+40}));
+        if(xx)xx.mine.forEach(([ei,n])=>tabHits.push({e:ev[ei],x:n.getAbsoluteX(),y1:xs.getYForLine(0)-18,y2:xs.getYForLine(5)+18}));
+        if(sel===null&&!playing&&(cur.staff==='t'||bs)){const S=cur.staff==='t'?T:B,stv=cur.staff==='t'?ts:bs,info=cur.staff==='t'?tt:bb;
           if(Math.floor(S.total/ml+1e-6)===m){const lv=info.real.length?info.real[info.real.length-1][1]:null;
             const cx=Math.min(lv?lv.getAbsoluteX()+30:stv.getNoteStartX()+4,x+w-6);
             ctx.save();ctx.setFillStyle(ACC);ctx.fillRect(cx,stv.getYForLine(0)-8,3,stv.getYForLine(4)-stv.getYForLine(0)+16);ctx.restore()}}
@@ -284,12 +339,13 @@ function render(host,o){
     try{if(b&&b.row===a.row)new VF.StaveTie({first_note:a.v,last_note:b.v,first_indices:fi,last_indices:li}).setContext(ctx).draw();
       else{new VF.StaveTie({first_note:a.v,first_indices:fi,last_indices:fi}).setContext(ctx).draw();if(b)new VF.StaveTie({last_note:b.v,first_indices:li,last_indices:li}).setContext(ctx).draw()}}catch(e){}})}
   const svg=host.querySelector('svg');
-  if(o.title)addTitle(svg,W,x0,'Tempo: '+P.tempo);
-  return{svg,W,H,top,RH};
+  if(o.title)addTitle(svg,W,x0,(o.tab?'Gitar tabı · '+TMN[o.mode]+' · ':'')+'Tempo: '+P.tempo);
+  return{svg,W,H,top,RH,count:ev?ev.length:0,dropped:ev?ev.reduce((a,e)=>a+(e.dropped?e.dropped.length:0),0):0};
 }
 
 function addTitle(svg,W,x0,sub){const NS='http://www.w3.org/2000/svg',tx=(s,x,y,sz,anc,wt)=>{const t=document.createElementNS(NS,'text');t.setAttribute('x',x);t.setAttribute('y',y);t.setAttribute('font-family','Georgia, serif');t.setAttribute('font-size',sz);t.setAttribute('text-anchor',anc);t.setAttribute('font-weight',wt);t.setAttribute('fill','#111');t.textContent=s;svg.appendChild(t)};
-  tx(P.title||'Adsız parça',W/2,46,30,'middle','bold');tx(sub,x0,84,15,'start','normal');tx('Kübra Music',W-8,84,15,'end','bold')}
+  tx(P.title||'Adsız parça',W/2,46,30,'middle','bold');if(P.sub)tx(P.sub,W/2,76,20,'middle','bold');
+  tx((P.by?P.by+'   ·   ':'')+sub,x0,104,14,'start','normal');tx('Kübra Music',W-8,104,15,'end','bold')}
 
 /* ---------- gitar tabı ---------- */
 const OPEN={1:64,2:59,3:55,4:50,5:45,6:40},MAXF=15,TMN={t:'Sağ el',b:'Sol el',a:'İki el'};
@@ -299,7 +355,7 @@ function tabEvents(mode){
   const src=mode==='a'?['t','b']:[mode],map=new Map();
   for(const st of src){let pos=0;const ls=P[st];ls.forEach((n,i)=>{
     if(!n.r){const pv=ls[i-1],k=Math.round(pos*1000);let e=map.get(k);if(!e){e={start:pos,len:nb(n),items:[]};map.set(k,e)}else e.len=Math.max(e.len,nb(n));
-      n.k.forEach(m=>{if(pv&&pv.tie&&!pv.r&&pv.k.includes(m))return;const t=tm(m);if(e.items.some(x=>x.t===t))return;e.items.push({m,t,st,i,fix:n.gs&&n.gs[m]!=null?n.gs[m]:null})})}
+      n.k.forEach(m=>{if(pv&&pv.tie&&!pv.r&&pv.k.includes(m))return;const t=tm(m+(P.go||0));if(e.items.some(x=>x.t===t))return;e.items.push({m,t,st,i,fix:n.gs&&n.gs[m]!=null?n.gs[m]:null})})}
     pos+=nb(n)})}
   const ev=[...map.values()].sort((a,b)=>a.start-b.start);
   ev.forEach((e,j)=>{const nx=ev[j+1];if(nx)e.len=Math.min(e.len,nx.start-e.start)});return ev}
@@ -318,27 +374,22 @@ function tabSolve(mode){
   for(;j>=0;j--){ev[j].pos=Ls[j][bi].c;bi=dp[j][bi].b}return ev}
 let tabHits=[],tabSel=null;
 function renderTab(host,o){
-  const VF=window.Vex.Flow;host.innerHTML='';const ev=tabSolve(o.mode),ml=mlen();
+  const VF=window.Vex.Flow;host.innerHTML='';const ev=tabSolve(o.mode),ml=mlen(),FM=finM();
   const end=ev.length?ev[ev.length-1].start+ev[ev.length-1].len:0;
-  const M=Math.max(o.edit?2:1,Math.ceil(end/ml-1e-6)),per=o.per,rows=Math.ceil(M/per),top=o.title?96:4,RH=150,W=o.W,H=top+rows*RH;
+  const vOff=P.voltas&&P.voltas.length?14:0;
+  const M=Math.max(o.edit?2:1,Math.ceil(end/ml-1e-6),o.edit?contentM():0),RH=150+vOff,x0=12;
+  const pr=new VF.TabStave(0,0,400);pr.addTabGlyph();const mod=pr.getNoteStartX()-pr.getX(),[nn,dd]=P.time.split('/').map(Number);
+  const cnt=[];ev.forEach(e=>{const k=Math.floor(e.start/ml+1e-6);cnt[k]=(cnt[k]||0)+(e.pos&&e.pos.some(p=>p.fret>9)?30:25)});
+  const LY=layoutRows(M,m=>Math.max(80,(cnt[m]||0)+24),(r,c)=>c===0?mod:0,o.W-x0-6,o.per+1),rows=LY.rows.length;
+  const top=o.title?118:4,W=Math.ceil(LY.wide+x0+6),H=top+rows*RH;
   const rd=new VF.Renderer(host,VF.Renderer.Backends.SVG);rd.resize(W,H);const ctx=rd.getContext();
-  const x0=12,avail=W-x0-6,pr=new VF.TabStave(0,0,400);pr.addTabGlyph();const mod=pr.getNoteStartX()-pr.getX(),base=(avail-mod)/per,[nn,dd]=P.time.split('/').map(Number);
-  const durOf=b=>{for(const[d,v]of[['w',4],['h',2],['q',1],['8',.5],['16',.25],['32',.125]])if(b>=v-1e-6)return[d,v];return null};
   if(o.edit)tabHits=[];
-  for(let r=0;r<rows;r++){let x=x0;const y=top+r*RH;
-    for(let c=0;c<per;c++){const m=r*per+c;if(m>=M)break;const w=c===0?base+mod:base,stv=new VF.TabStave(x,y,w);
-      if(c===0)stv.addTabGlyph();if(m===M-1&&!o.edit)stv.setEndBarType(VF.Barline.type.END);repBars(m,M,[stv]);stv.setContext(ctx).draw();
-      const ms=m*ml,me=ms+ml,tk=[],mine=[];let curp=ms;
-      ev.forEach((e,ei)=>{if(Math.floor(e.start/ml+1e-6)!==m)return;
-        for(const g of ghosts(e.start-curp))tk.push(new VF.GhostNote({duration:g}));
-        const len=Math.max(.125,Math.min(e.len,me-e.start)),dv=durOf(len);
-        let n;if(e.pos&&e.pos.length){n=new VF.TabNote({positions:e.pos.map(p=>({str:p.str,fret:p.fret})),duration:dv[0]});
-          const hl=(o.edit&&tabSel===e.start)||(o.edit&&e.items.some(x=>play[x.st]===x.i));if(hl)n.setStyle({fillStyle:ACC,strokeStyle:ACC});mine.push([ei,n])}
-        else n=new VF.GhostNote({duration:dv[0]});
-        tk.push(n);for(const g of ghosts(len-dv[1]))tk.push(new VF.GhostNote({duration:g}));curp=e.start+len});
-      for(const g of ghosts(Math.max(0,me-curp)))tk.push(new VF.GhostNote({duration:g}));
-      if(!tk.length)tk.push(new VF.GhostNote({duration:'w'}));
-      tk.forEach(n=>n.setStave(stv));
+  for(let r=0;r<rows;r++){let x=x0;const y=top+r*RH+vOff;
+    const RW=LY.rows[r];for(let c=0;c<RW.length;c++){const m=RW[c].m,w=RW[c].w,stv=new VF.TabStave(x,y,w);
+      if(c===0)stv.addTabGlyph();if(m===FM||(!o.edit&&m===M-1&&P.fin!==false))stv.setEndBarType(VF.Barline.type.END);repBars(m,M,[stv]);
+      try{const vt=voltaFor(m);if(vt)stv.setVoltaType(vt.type,vt.label,0)}catch(e){}
+      stv.setContext(ctx).draw();
+      const{tk,mine}=tabTicks(VF,ev,m,ml,o,stv);
       const v=new VF.Voice({num_beats:nn,beat_value:dd}).setMode(VF.Voice.Mode.SOFT).addTickables(tk);
       new VF.Formatter().joinVoices([v]).format([v],Math.max(40,w-(stv.getNoteStartX()-x)-10));v.draw(ctx,stv);
       if(o.edit)mine.forEach(([ei,n])=>tabHits.push({e:ev[ei],x:n.getAbsoluteX(),y1:stv.getYForLine(0)-18,y2:stv.getYForLine(5)+18}));
@@ -351,21 +402,33 @@ function editEvent(start){
     const opts=[1,2,3,4,5,6].filter(s=>{const f=x.t-OPEN[s];return f>=0&&f<=MAXF}).map(s=>`<button class="btn${p&&p.str===s?' pri':''}" data-k="${k}" data-s="${s}">${s}. tel · ${x.t-OPEN[s]}. perde</button>`).join('');
     return `<div class="tg"><p><b>${esc(pname(x.m))}</b>${tabMode==='a'?(x.st==='t'?' · sağ el':' · sol el'):''} — ${p?`şu an ${p.str}. tel, ${p.fret}. perde`:'tabda gösterilmiyor'}${fixed?' (elle seçildi)':''}</p>
       <div class="grid3">${opts}<button class="btn${x.fix===0?' pri':''}" data-k="${k}" data-s="0">Gösterme</button>${fixed?`<button class="btn" data-k="${k}" data-s="auto">Otomatiğe dön</button>`:''}</div></div>`}).join('');
-  dlg('Tabı düzenle',`<p class="note">1. tel en ince (Mi), 6. tel en kalın teldir. Doğru yeri seç; seçtiğin kırmızı olur.</p>${rows}<button class="btn pri" id="eOk" style="width:100%;margin-top:6px">Tamam</button>`);
+  const man=e.items.length?`<div class="tg"><p><b>Elle yaz</b> — rakam yanlışsa doğrusunu kendin yaz. Nota da buna göre değişir (örneğin Fa’yı Fa♯ yapar).</p>
+    <div class="mw">${e.items.length>1?`<label class="fld">Nota<select id="mN">${e.items.map((x,k)=>`<option value="${k}">${esc(pname(x.m))}</option>`).join('')}</select></label>`:''}
+    <label class="fld">Tel<select id="mS">${[1,2,3,4,5,6].map(s=>`<option value="${s}"${(e.pos||[]).some(p=>p.str===s&&p.x===e.items[0])?' selected':''}>${s}. tel (${['','Mi ince','Si','Sol','Re','La','Mi kalın'][s]})</option>`).join('')}</select></label>
+    <label class="fld">Perde<input id="mF" type="number" inputmode="numeric" min="0" max="24" value="${((e.pos||[]).find(p=>p.x===e.items[0])||{fret:0}).fret}"></label></div>
+    <button class="btn pri" id="mOk" style="width:100%">Bu rakamı yaz</button></div>`:'';
+  dlg('Tabı düzenle',`<p class="note">1. tel en ince (Mi), 6. tel en kalın teldir. Doğru yeri seç; seçtiğin kırmızı olur.</p>${rows}${man}<button class="btn" id="eOk" style="width:100%;margin-top:10px">Tamam</button>`);
   $('#eOk').onclick=()=>{tabSel=null;close();draw()};
+  if($('#mOk'))$('#mOk').onclick=()=>{const x=e.items[$('#mN')?+$('#mN').value:0],s=+$('#mS').value,f=parseInt($('#mF').value,10);
+    if(!(f>=0&&f<=24)){toast('Perde 0 ile 24 arasında olmalı');return}
+    const go=P.go||0,nm=OPEN[s]+f+(x.m+go-x.t)-go;if(nm<21||nm>108){toast('Bu nota piyanonun dışına çıkıyor');return}
+    mut(()=>{const n=P[x.st][x.i],j=n.k.indexOf(x.m);if(j<0)return;n.k[j]=nm;n.gs=n.gs||{};delete n.gs[x.m];n.gs[nm]=s});
+    toast('Yazıldı: '+s+'. tel, '+f+'. perde ('+pname(nm)+')');editEvent(start)};
   $('#dB').onclick=ev2=>{const b=ev2.target.closest('[data-s]');if(!b)return;const x=e.items[+b.dataset.k],v=b.dataset.s;
     mut(()=>{const n=P[x.st][x.i];n.gs=n.gs||{};if(v==='auto')delete n.gs[x.m];else n.gs[x.m]=+v});editEvent(start)}}
 
 const paper=$('#paper');let lastW=0;
 function draw(){if(!ready)return;const W=Math.floor(paper.clientWidth-8);lastW=paper.clientWidth;
-  if(view==='g'){try{const r=renderTab(paper,{W,per:W<520?2:W<860?3:4,edit:true,mode:tabMode});tabInfo=r}catch(e){paper.innerHTML='<p class="load">Tab çizilemedi.</p>';console.error(e)}uiTab();return}
-  try{render(paper,{W,per:W<520?2:W<860?3:4,edit:true})}catch(e){paper.innerHTML='<p class="load">Bu nota çizilemedi. “Geri al” ile son adımı geri alabilirsin.</p>';console.error(e)}}
+  const per=W<520?2:W<860?3:4;
+  if(view==='g'){try{tabInfo=renderTab(paper,{W,per,edit:true,mode:tabMode})}catch(e){paper.innerHTML='<p class="load">Tab çizilemedi.</p>';console.error(e)}uiTab();return}
+  try{const r=render(paper,{W,per,edit:true,tab:view==='h',mode:tabMode});if(view==='h')tabInfo=r;uiTab()}catch(e){paper.innerHTML='<p class="load">Bu nota çizilemedi. “Geri al” ile son adımı geri alabilirsin.</p>';console.error(e)}}
 const ro=new ResizeObserver(()=>{if(Math.abs(paper.clientWidth-lastW)>2){clearTimeout(ro._t);ro._t=setTimeout(draw,120)}});ro.observe(paper);
 
 paper.addEventListener('click',e=>{const svg=paper.querySelector('svg');if(!svg)return;const rc=svg.getBoundingClientRect(),sc=svg.width.baseVal.value/rc.width;
   const sx=(e.clientX-rc.left)*sc,sy=(e.clientY-rc.top)*sc;let best=null,bd=1e9;
-  if(view==='g'){if(!tabEdit){toast('Değiştirmek için önce “Düzenle”ye dokun');return}
-    for(const h of tabHits){if(sy<h.y1||sy>h.y2)continue;const d=Math.abs(sx-h.x-5);if(d<bd){bd=d;best=h}}if(best&&bd<30)editEvent(best.e.start);return}
+  if(view!=='n'){const inTab=tabHits.some(h=>sy>=h.y1&&sy<=h.y2)||view==='g';
+    if(inTab){if(!tabEdit){toast('Tabı değiştirmek için önce “Tabı düzenle”ye dokun');return}
+      for(const h of tabHits){if(sy<h.y1||sy>h.y2)continue;const d=Math.abs(sx-h.x-5);if(d<bd){bd=d;best=h}}if(best&&bd<30)editEvent(best.e.start);return}}
   for(const h of hits){if(sy<h.y1||sy>h.y2)continue;const d=Math.abs(sx-h.x-6);if(d<bd){bd=d;best=h}}
   if(best&&bd<26){cur.staff=best.st;sel=best.i;const n=P[cur.staff][sel];cur.d=n.d;cur.dot=n.dot}
   else{let bb=null,dd=1e9;for(const b of bands){const d=Math.abs(sy-b.yc);if(d<dd){dd=d;bb=b}}if(bb)cur.staff=bb.st;sel=null}
@@ -395,10 +458,13 @@ function synth(m,t,d){if(!ac)return;const f=440*2**((m-69)/12),g=ac.createGain()
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.4,t+.008);g.gain.setTargetAtTime(.1,t+.01,.35);g.gain.setTargetAtTime(0,end,.06);
   for(const o of[o1,o2]){o.start(t);o.stop(end+.5);oscs.push(o);o.onended=()=>{const k=oscs.indexOf(o);if(k>=0)oscs.splice(k,1)}}}
 function repBars(m,M,staves){const T=VF_().Barline.type;for(const r of P.reps||[]){if(r.e>M)continue;
-  if(r.s-1===m)staves.forEach(v=>v.setBegBarType(T.REPEAT_BEGIN));if(r.e-1===m)staves.forEach(v=>v.setEndBarType(T.REPEAT_END))}}
+  if(r.s-1===m&&r.s>1)staves.forEach(v=>v.setBegBarType(T.REPEAT_BEGIN));if(r.e-1===m)staves.forEach(v=>v.setEndBarType(T.REPEAT_END))}}
 const VF_=()=>window.Vex.Flow;
-function playOrder(M){const order=[],done=new Set();let m=0,guard=0;
-  while(m<M&&guard++<500){order.push(m);const r=(P.reps||[]).find(r=>r.e-1===m&&!done.has(r)&&r.s<=r.e);if(r){done.add(r);m=r.s-1}else m++}return order}
+function playOrder(M){const order=[],done=new Set(),reps=P.reps||[];let m=0,guard=0;
+  while(m<M&&guard++<800){
+    const v1=(P.voltas||[]).find(v=>v.n===1&&m>=v.s-1&&m<=v.e-1);
+    if(v1&&reps.some(r=>done.has(r)&&r.s<=v1.s&&r.e>=v1.e)){m=v1.e;continue}
+    order.push(m);const r=reps.find(r=>r.e-1===m&&!done.has(r)&&r.s<=r.e);if(r){done.add(r);m=r.s-1}else m++}return order}
 /* gerçek enstrüman sesleri: kuyruklu piyano (Salamander, Yamaha C5) ve naylon telli gitar */
 const PIANO_URL='https://tonejs.github.io/audio/salamander/',GTR_URL='https://gleitz.github.io/midi-js-soundfonts/FluidR3_GM/acoustic_guitar_nylon-mp3/';
 const PS=[];for(let m=21;m<=108;m+=3)PS.push(m);
@@ -447,10 +513,10 @@ function ui(){
   const tg=target(),tn=tg!==null?list()[tg]:null;$('#tieB').setAttribute('aria-pressed',!!(tn&&tn.tie));
   $('#playB').textContent=playing?'■ Durdur':'▶ Çal';
   $('#undoB').disabled=!undo.length;
-  $('#smp').hidden=P.id!=='ornek';
+  $('#smp').hidden=!String(P.id).startsWith('ornek');
   const el=cur.staff==='t'?'Sağ el':'Sol el';
-  $('#stat').textContent=chord?'Akor: birlikte çalınacak tuşlara bas, bitince Akor’a tekrar dokun':sel!==null?`Seçili notayı değiştiriyorsun (${el}, ${sel+1}. nota)`:`${el} yazılıyor · ${DN[cur.d]}${cur.dot?' noktalı':''} · tuşa bas`;
-  $('#doneB').hidden=sel===null&&!chord;uiTab();
+  $('#stat').textContent=view==='h'?(sel!==null?`${sel+1}. nota seçili`:'Akor adı ya da söz eklemek için notaya dokun'):chord?'Akor: birlikte çalınacak tuşlara bas, bitince Akor’a tekrar dokun':sel!==null?`${sel+1}. nota seçili`:`${el} yazılıyor · ${DN[cur.d]}${cur.dot?' noktalı':''} · tuşa bas`;
+  $('#doneB').hidden=sel===null&&!chord;$('#chB').hidden=$('#lyB').hidden=sel===null;uiTab();
 }
 function setStaff(s){if(cur.staff!==s){cur.staff=s;sel=null;chordT=null}scrollKb();draw();ui()}
 $('#stT').onclick=()=>setStaff('t');$('#stB').onclick=()=>setStaff('b');
@@ -520,25 +586,34 @@ const showHelp=()=>dlg('Nasıl kullanılır',`<ol>
 <li><b>Es</b> seçili sürede es ekler. <b>Bağ</b> son notayı bir sonrakine bağlar.</li>
 <li>Yanlış notaya dokun, kırmızı olur. Tuşa basınca sesi, süreye basınca süresi değişir. Bitince <b>Bitti</b>.</li>
 <li><b>Gitar tabı</b>: üstten seç; sağ el, sol el ya da iki el için tab kendiliğinden çıkar. Yanlış yer varsa <b>Düzenle</b>’ye dokunup rakamı değiştir.</li>
+<li><b>Nota + Tab</b>: nota, akorlar, sözler ve gitar tabı alt alta görünür; buradan da yazabilirsin.</li>
+<li><b>Akor adı ve söz</b>: notaya dokun, alttaki <b>Akor adı</b> ya da <b>Söz</b>’e bas. Bütün sözleri birden yazmak için Menü → <b>Sözleri yaz</b>.</li>
+<li><b>Tabı elle yazmak</b>: <b>Tabı düzenle</b>’ye bas, rakama dokun, “Elle yaz” kısmında teli ve perdeyi gir. Nota da buna göre değişir.</li>
+<li><b>Dolap ve bitiş çizgisi</b>: Menü → <b>Tekrar, dolap, bitiş</b>.</li>
 <li><b>Fotoğraf</b>: kitaptaki notanın fotoğrafını çek, üstte dursun; bakarak yazarsın.</li>
 <li><b>Bilgisayarda klavyeyle:</b> <b>A S D F G H J K L</b> beyaz tuşlar (Do’dan başlar), <b>W E T Y U O P</b> siyah tuşlar. Hangi harfin hangi tuş olduğu piyanonun üstünde kırmızıyla yazar.
  <b>1 2 3 4 5</b> süre (birlik → 16’lık), <b>N</b> noktalı, <b>0</b> es, <b>B</b> bağ. <b>Shift</b> basılıyken yazdığın tuş önceki notaya eklenir (akor).
  <b>Silme (⌫)</b> siler, <b>Ctrl+Z</b> geri alır. <b>↑ ↓</b> sağ el / sol el, <b>← →</b> notalar arasında gezer, <b>Enter</b> bitti. <b>Z X</b> oktavı aşağı / yukarı alır, <b>boşluk</b> çalar.</li>
 <li>Yazdıkların otomatik saklanır. <b>Gönder</b> ile resim veya PDF olarak WhatsApp’tan yolla.</li></ol>`);
 
-const showSettings=()=>{dlg('Ton ve ölçü',`<label class="fld">Ton (donanım)<select id="sK">${KEYS.map(k=>`<option value="${k.id}"${k.id===P.key?' selected':''}>${k.n}</option>`).join('')}</select></label>
+const showSettings=()=>{dlg('Ton, ölçü, tempo',`<label class="fld">Ton (donanım)<select id="sK">${KEYS.map(k=>`<option value="${k.id}"${k.id===P.key?' selected':''}>${k.n}</option>`).join('')}</select></label>
 <label class="fld">Ölçü<select id="sT">${['4/4','3/4','2/4','6/8'].map(t=>`<option${t===P.time?' selected':''}>${t}</option>`).join('')}</select></label>
 <label class="fld">Tempo (dakikada dörtlük): <b id="tv">${P.tempo}</b><input id="sP" type="range" min="40" max="200" step="2" value="${P.tempo}"></label>
 <label class="fld">En az ölçü sayısı<select id="sM">${[2,4,8,12,16].map(n=>`<option${n===(P.minM||4)?' selected':''}>${n}</option>`).join('')}</select></label>
+<label class="fld">Siyah tuşlar nasıl yazılsın<select id="sA"><option value="">Tona göre (otomatik)</option><option value="#"${P.acc==='#'?' selected':''}>Diyez ile (Do♯, Fa♯…)</option><option value="b"${P.acc==='b'?' selected':''}>Bemol ile (Re♭, Si♭…)</option></select></label>
+<label class="fld">Gitar tabı<select id="sG"><option value="0">Notalar piyanodaki gibi</option><option value="-12"${P.go===-12?' selected':''}>Gitar notası (bir oktav aşağı çalınır)</option></select></label>
+<label class="fld">Alt başlık<input id="sSub" maxlength="60" value="${esc(P.sub||'')}" placeholder="Örn. Aman Doktor"></label>
+<label class="fld">Hazırlayan<input id="sBy" maxlength="60" value="${esc(P.by||'')}" placeholder="Örn. Notasyon: …"></label>
 <button class="btn pri" id="sOk">Uygula</button>`);
   $('#sP').oninput=e=>$('#tv').textContent=e.target.value;
-  $('#sOk').onclick=()=>{const k=$('#sK').value,t=$('#sT').value,p=+$('#sP').value,mm=+$('#sM').value;mut(()=>{P.key=k;P.time=t;P.tempo=p;P.minM=mm});close()}};
+  $('#sOk').onclick=()=>{const k=$('#sK').value,t=$('#sT').value,p=+$('#sP').value,mm=+$('#sM').value;const a=$('#sA').value,g=+$('#sG').value,sb=$('#sSub').value.trim(),by=$('#sBy').value.trim();mut(()=>{P.key=k;P.time=t;P.tempo=p;P.minM=mm;P.acc=a;P.go=g;P.sub=sb;P.by=by});close()}};
 
-function saveCur(){const copy=JSON.parse(JSON.stringify(P));if(copy.id==='ornek'){copy.id='p'+Date.now();P.id=copy.id}
+function saveCur(){const copy=JSON.parse(JSON.stringify(P));if(String(copy.id).startsWith('ornek')){copy.id='p'+Date.now();P.id=copy.id}
   const i=store.list.findIndex(x=>x.id===copy.id),rec={id:copy.id,title:copy.title||'Adsız parça',date:Date.now(),data:copy};
   if(i>=0)store.list[i]=rec;else store.list.unshift(rec);persist();ui();toast('“'+rec.title+'” kaydedildi')}
-function showList(){const L_=store.list;dlg('Parçalarım',(L_.length?L_.map(x=>`<div class="li"><span>${esc(x.title)}<small>${new Date(x.date).toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short'})}</small></span><button class="btn" data-o="${esc(x.id)}">Aç</button><button class="btn" data-x="${esc(x.id)}">Sil</button></div>`).join(''):'<p class="note">Henüz kayıtlı parça yok. Yazdıktan sonra “Kaydet”e dokun.</p>')+'<p class="note">Kayıtlar bu telefonun tarayıcısında durur. Başka cihaza taşımak için Gönder’den “Nota dosyası” al.</p>');
-  $('#dB').onclick=e=>{const o=e.target.closest('[data-o]'),x=e.target.closest('[data-x]');
+function showList(){const L_=store.list;dlg('Parçalarım','<h4 style="margin-top:0">Örnek parçalar</h4>'+EXAMPLES.map((x,i)=>`<div class="li"><span>${esc(x.t)}<small>${esc(x.d)}</small></span><button class="btn" data-ex="${i}">Aç</button></div>`).join('')+'<h4>Kaydettiklerim</h4>'+(L_.length?L_.map(x=>`<div class="li"><span>${esc(x.title)}<small>${new Date(x.date).toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short'})}</small></span><button class="btn" data-o="${esc(x.id)}">Aç</button><button class="btn" data-x="${esc(x.id)}">Sil</button></div>`).join(''):'<p class="note">Henüz kayıtlı parça yok. Yazdıktan sonra “Kaydet”e dokun.</p>')+'<p class="note">Kayıtlar bu telefonun tarayıcısında durur. Başka cihaza taşımak için Gönder’den “Nota dosyası” al.</p>');
+  $('#dB').onclick=e=>{const o=e.target.closest('[data-o]'),x=e.target.closest('[data-x]'),ex=e.target.closest('[data-ex]');
+    if(ex){undo.push(JSON.stringify(P));P=EXAMPLES[+ex.dataset.ex].f();sel=null;persist();draw();ui();close();return}
     if(o){const r=store.list.find(z=>z.id===o.dataset.o);if(r){undo.push(JSON.stringify(P));P=JSON.parse(JSON.stringify(r.data));sel=null;persist();draw();ui();close()}}
     if(x){if(x.dataset.c){store.list=store.list.filter(z=>z.id!==x.dataset.x);persist();showList()}else{x.dataset.c=1;x.textContent='Emin misin?'}}}}
 const showNew=()=>{dlg('Yeni parça',`<p class="note">Şu anki parça boş bir sayfayla değişecek. Saklamak istersen önce kaydet.</p><div class="grid2"><button class="btn" id="nS">Kaydet ve yeni aç</button><button class="btn pri" id="nN">Yeni boş sayfa</button></div>`);
@@ -547,8 +622,8 @@ const showNew=()=>{dlg('Yeni parça',`<p class="note">Şu anki parça boş bir s
 
 /* ---------- dışa aktarma ---------- */
 let DL=null;const getDL=async()=>{if(DL)return DL;try{if(window.claude&&claude.use)DL=await claude.use('downloads')}catch(e){}return DL};setTimeout(getDL,50);
-const fname=ext=>((P.title||'nota')+(view==='g'?' gitar tab':'').replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'nota')+'.'+ext;
-async function toCanvas(){const host=$('#off'),r=view==='g'?renderTab(host,{W:1100,per:4,edit:false,title:true,mode:tabMode}):render(host,{W:1100,per:4,edit:false,title:true});
+const fname=ext=>((P.title||'nota')+(view==='g'?' gitar tab':view==='h'?' nota ve tab':'').replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'nota')+'.'+ext;
+async function toCanvas(){const host=$('#off'),r=view==='g'?renderTab(host,{W:1100,per:4,edit:false,title:true,mode:tabMode}):render(host,{W:1100,per:4,edit:false,title:true,tab:view==='h',mode:tabMode});
   const xml=new XMLSerializer().serializeToString(r.svg),img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);await img.decode();
   const s=2,c=document.createElement('canvas');c.width=r.W*s;c.height=r.H*s;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);host.innerHTML='';return{c,W:r.W,H:r.H,top:r.top,RH:r.RH}}
 const blobOf=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q));
@@ -576,11 +651,16 @@ $('#shareB').onclick=async()=>{
   $('#xD').onclick=e=>busy(e.target,async()=>save(fname('pdf'),await pdf()));
   $('#xJ').onclick=e=>busy(e.target,async()=>save(fname('json'),JSON.stringify({app:'piyano-nota',v:1,piece:P})));
   $('#xO').onclick=()=>$('#fileIn').click()};
+function cleanPiece(p){if(!Array.isArray(p.t)||!Array.isArray(p.b))throw 0;
+  const ok=n=>n&&DUR[n.d]&&Array.isArray(n.k)&&n.k.every(m=>Number.isInteger(m)&&m>=21&&m<=108);if(!p.t.every(ok)||!p.b.every(ok))throw 0;
+  const str=(v,n)=>typeof v==='string'&&v.trim()?v.trim().slice(0,n):undefined,rng=a=>Array.isArray(a)?a.filter(r=>Number.isInteger(r.s)&&Number.isInteger(r.e)&&r.s>=1&&r.e>=r.s):[];
+  const nt=n=>{const o={d:n.d,dot:n.dot?1:0,r:!!n.r,k:n.k.slice(),tie:!!n.tie};const ch=str(n.ch,10),ly=str(n.ly,20);if(ch)o.ch=ch;if(ly)o.ly=ly;
+    if(n.gs&&typeof n.gs==='object'){const g={};for(const k in n.gs){const v=+n.gs[k];if(Number.isInteger(+k)&&v>=0&&v<=6)g[+k]=v}o.gs=g}return o};
+  return{id:'p'+Date.now(),title:str(p.title,60)||'Adsız parça',sub:str(p.sub,60)||'',by:str(p.by,60)||'',key:KEYS.some(k=>k.id===p.key)?p.key:'C',time:REST[p.time]?p.time:'4/4',
+    tempo:Math.min(200,Math.max(40,+p.tempo||90)),minM:4,acc:p.acc==='#'||p.acc==='b'?p.acc:'',go:p.go===-12?-12:0,fin:p.fin!==false,
+    reps:rng(p.reps).map(r=>({s:r.s,e:r.e})),voltas:rng(p.voltas).filter(v=>v.n===1||v.n===2).map(v=>({s:v.s,e:v.e,n:v.n})),t:p.t.map(nt),b:p.b.map(nt)}}
 $('#fileIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{const j=JSON.parse(await f.text()),p=j.piece||j;if(!Array.isArray(p.t)||!Array.isArray(p.b))throw 0;
-    const ok=n=>n&&DUR[n.d]&&Array.isArray(n.k)&&n.k.every(m=>Number.isInteger(m)&&m>=21&&m<=108);if(!p.t.every(ok)||!p.b.every(ok))throw 0;
-    mut(()=>{P={id:'p'+Date.now(),title:String(p.title||'Adsız parça').slice(0,60),key:KEYS.some(k=>k.id===p.key)?p.key:'C',reps:Array.isArray(p.reps)?p.reps.filter(r=>Number.isInteger(r.s)&&Number.isInteger(r.e)&&r.s>=1&&r.e>=r.s).map(r=>({s:r.s,e:r.e})):[],time:REST[p.time]?p.time:'4/4',tempo:Math.min(200,Math.max(40,+p.tempo||90)),minM:4,
-      t:p.t.map(n=>({d:n.d,dot:n.dot?1:0,r:!!n.r,k:n.k,tie:!!n.tie})),b:p.b.map(n=>({d:n.d,dot:n.dot?1:0,r:!!n.r,k:n.k,tie:!!n.tie}))}});sel=null;close();toast('Parça açıldı')}
+  try{const j=JSON.parse(await f.text()),np=cleanPiece(j.piece||j);mut(()=>{P=np});sel=null;close();toast('Parça açıldı: '+np.title)}
   catch(err){toast('Bu dosya okunamadı')}};
 
 /* ---------- transpoze ---------- */
@@ -601,27 +681,67 @@ function showTranspose(){const ck=KEYS.find(k=>k.id===P.key)||KEYS[0];let st=0;
   paint()}
 
 /* ---------- tekrar işareti ---------- */
-function showRepeats(){const ml=mlen(),M=Math.max(1,Math.ceil(Math.max(split(P.t).total,split(P.b).total)/ml-1e-6));P.reps=P.reps||[];
+function showRepeats(){const M=Math.max(1,contentM());P.reps=P.reps||[];P.voltas=P.voltas||[];
   const opt=v=>Array.from({length:M},(_,i)=>`<option${i+1===v?' selected':''}>${i+1}</option>`).join('');
-  dlg('Tekrar işareti',`<p class="note">Seçtiğin ölçülerin başına <b>𝄆</b>, sonuna <b>𝄇</b> konur. Çalarken o kısım iki kez çalınır. Ölçü numaraları nota kâğıdında gri küçük rakamlarla yazar.</p>
-${P.reps.length?P.reps.map((r,i)=>`<div class="li"><span>${r.s}. ölçüden ${r.e}. ölçüye kadar</span><button class="btn" data-x="${i}">Kaldır</button></div>`).join(''):'<p class="note">Henüz tekrar yok.</p>'}
-<div class="grid2" style="margin-top:12px"><label class="fld">Başlangıç ölçüsü<select id="rS">${opt(1)}</select></label><label class="fld">Bitiş ölçüsü<select id="rE">${opt(M)}</select></label></div>
-<button class="btn pri" id="rOk" style="width:100%">Tekrar ekle</button>`);
-  $('#dB').onclick=e=>{const x=e.target.closest('[data-x]');if(!x)return;mut(()=>P.reps.splice(+x.dataset.x,1));showRepeats()};
+  const items=[...P.reps.map((r,i)=>({t:`Tekrar: ${r.s}. ölçüden ${r.e}. ölçüye`,k:'r',i})),...P.voltas.map((v,i)=>({t:`${v.n}. dolap: ${v.s===v.e?v.s+'. ölçü':v.s+'–'+v.e+'. ölçüler'}`,k:'v',i}))];
+  dlg('Tekrar, dolap, bitiş',`<label class="ck"><input type="checkbox" id="fin"${P.fin===false?'':' checked'}> Parçanın sonuna bitiş çizgisi koy</label>
+${items.length?items.map(x=>`<div class="li"><span>${x.t}</span><button class="btn" data-k="${x.k}" data-x="${x.i}">Kaldır</button></div>`).join(''):''}
+<h4>Tekrar ekle (𝄆 … 𝄇)</h4><p class="note">O kısım iki kez çalınır. Ölçü numaraları kâğıtta gri küçük rakamlarla yazar.</p>
+<div class="grid2"><label class="fld">Başlangıç ölçüsü<select id="rS">${opt(1)}</select></label><label class="fld">Bitiş ölçüsü<select id="rE">${opt(M)}</select></label></div>
+<button class="btn pri" id="rOk" style="width:100%">Tekrar ekle</button>
+<h4>Dolap ekle (1. ve 2. ev)</h4><p class="note">İlk çalışta 1. dolap çalınır ve başa dönülür; ikinci çalışta 1. dolap atlanıp 2. dolaba geçilir. Tekrar işareti kendiliğinden konur.</p>
+<div class="mw"><label class="fld">Tekrar nereden başlıyor<select id="vR">${opt(1)}</select></label><label class="fld">1. dolap başı<select id="v1s">${opt(Math.max(1,M-1))}</select></label><label class="fld">1. dolap sonu<select id="v1e">${opt(Math.max(1,M-1))}</select></label><label class="fld">2. dolap başı<select id="v2s">${opt(M)}</select></label><label class="fld">2. dolap sonu<select id="v2e">${opt(M)}</select></label></div>
+<button class="btn pri" id="vOk" style="width:100%">Dolap ekle</button>`);
+  $('#fin').onchange=e=>{const v=e.target.checked;mut(()=>{P.fin=v})};
+  $('#dB').onclick=e=>{const x=e.target.closest('[data-x]');if(!x)return;const k=x.dataset.k,i=+x.dataset.x;
+    mut(()=>{if(k==='r')P.reps.splice(i,1);else{const v=P.voltas[i];P.voltas.splice(i,1);if(v.n===1)P.reps=P.reps.filter(r=>r.e!==v.e)}});showRepeats()};
   $('#rOk').onclick=()=>{const a=+$('#rS').value,b=+$('#rE').value;if(b<a){toast('Bitiş, başlangıçtan önce olamaz');return}
     if(P.reps.some(r=>!(b<r.s||a>r.e))){toast('Bu ölçüler başka bir tekrarla çakışıyor');return}
-    mut(()=>{P.reps.push({s:a,e:b});P.reps.sort((p,q)=>p.s-q.s)});showRepeats();toast('Tekrar eklendi')}}
+    mut(()=>{P.reps.push({s:a,e:b});P.reps.sort((p,q)=>p.s-q.s)});showRepeats();toast('Tekrar eklendi')};
+  $('#vOk').onclick=()=>{const r=+$('#vR').value,a=+$('#v1s').value,b=+$('#v1e').value,c=+$('#v2s').value,d=+$('#v2e').value;
+    if(b<a||d<c||r>a||c<=b){toast('Sıra şöyle olmalı: tekrar başı ≤ 1. dolap < 2. dolap');return}
+    if(P.voltas.some(v=>!(d<v.s||a>v.e))){toast('Bu ölçülerde zaten dolap var');return}
+    mut(()=>{P.reps=P.reps.filter(x=>!(x.e>=r&&x.s<=b));P.reps.push({s:r,e:b});P.reps.sort((p,q)=>p.s-q.s);P.voltas.push({s:a,e:b,n:1},{s:c,e:d,n:2});P.voltas.sort((p,q)=>p.s-q.s)});
+    showRepeats();toast('Dolap eklendi')}}
+
+/* ---------- akor adı ve söz ---------- */
+const CHQ=['C','Cm','D','Dm','E','Em','F','Fm','G','Gm','A','Am','Bb','Bbm','B','Bm','C7','D7','E7','G7','A7','Dm7','Am7','F#m'];
+function showChord(){if(sel===null)return;const n=list()[sel];
+  dlg('Akor adı',`<p class="note">Seçili notanın üstüne yazılır. Listeden seç ya da kendin yaz (Bbm, F#m, Am7, C/E…).</p>
+<label class="fld">Akor<input id="cI" maxlength="10" autocomplete="off" autocapitalize="off" value="${esc(n.ch||'')}" placeholder="Örn. Am"></label>
+<div class="chq">${CHQ.map(c=>`<button class="btn" data-c="${c}">${esc(chTxt(c))}</button>`).join('')}</div>
+<div class="grid2"><button class="btn pri" id="cOk">Kaydet</button>${n.ch?'<button class="btn" id="cDel">Akoru kaldır</button>':''}</div>`);
+  const put=v=>{v=v.trim().slice(0,10);mut(()=>{const m=list()[sel];if(v)m.ch=v;else delete m.ch});close();toast(v?'Akor: '+chTxt(v):'Akor kaldırıldı')};
+  $('#dB').onclick=e=>{const b=e.target.closest('[data-c]');if(b)put(b.dataset.c)};
+  $('#cOk').onclick=()=>put($('#cI').value);if($('#cDel'))$('#cDel').onclick=()=>put('');
+  $('#cI').onkeydown=e=>{if(e.key==='Enter')put($('#cI').value)}}
+function showLyric(){if(sel===null)return;const n=list()[sel];
+  dlg('Söz',`<p class="note">Seçili notanın altına yazılır. <b>Kaydet ve sonraki</b> ile hece hece hızlıca ilerleyebilirsin.</p>
+<label class="fld">${sel+1}. notanın hecesi<input id="yI" maxlength="20" autocomplete="off" value="${esc(n.ly||'')}" placeholder="Örn. Men"></label>
+<div class="grid2"><button class="btn pri" id="yNext">Kaydet ve sonraki</button><button class="btn" id="yOk">Kaydet</button>${n.ly?'<button class="btn" id="yDel">Sözü sil</button>':''}</div>`);
+  setTimeout(()=>{try{$('#yI').focus()}catch(e){}},50);
+  const put=(v,next)=>{v=v.trim().slice(0,20);mut(()=>{const m=list()[sel];if(v)m.ly=v;else delete m.ly});
+    if(next){const l=list();let j=sel+1;while(j<l.length&&l[j].r)j++;if(j<l.length){sel=j;draw();ui();showLyric();return}}close()};
+  $('#yNext').onclick=()=>put($('#yI').value,true);$('#yOk').onclick=()=>put($('#yI').value,false);if($('#yDel'))$('#yDel').onclick=()=>put('',false);
+  $('#yI').onkeydown=e=>{if(e.key==='Enter')put($('#yI').value,true)}}
+$('#chB').onclick=showChord;$('#lyB').onclick=showLyric;
+function showLyrics(){const ls=P.t,cur_=ls.filter(n=>!n.r).map(n=>n.ly||'_').join(' ').replace(/(\s_)+$/,'');
+  dlg('Sözleri yaz',`<p class="note">Sağ elin notalarına sırayla dağıtılır. Heceleri boşlukla ya da tire ile ayır: <b>Men-di-li-mi ye-şi-li</b>. Bir notayı boş geçmek için <b>_</b> yaz.</p>
+<label class="fld">Sözler<textarea id="lyT" rows="6" style="min-height:140px;font-size:16px;border:1.5px solid var(--line);border-radius:10px;padding:10px;background:transparent;color:var(--ink)">${esc(cur_==='_'?'':cur_)}</textarea></label>
+<button class="btn pri" id="lyOk" style="width:100%">Notalara yerleştir</button>`);
+  $('#lyOk').onclick=()=>{const sy=$('#lyT').value.split(/[\s-]+/).filter(Boolean);let k=0;
+    mut(()=>{P.t.forEach(n=>{if(n.r)return;const v=sy[k++];if(v&&v!=='_')n.ly=v.slice(0,20);else delete n.ly})});close();toast(sy.length+' hece yerleştirildi')}}
 
 /* ---------- görünüm: nota / tab ---------- */
-function setView(v){if(view===v)return;view=v;sel=null;chord=false;chordT=null;tabSel=null;document.body.classList.toggle('tab',v==='g');if(v==='n')tabEdit=false;draw();ui()}
-$('#vN').onclick=()=>setView('n');$('#vG').onclick=()=>setView('g');
+function setView(v){if(view===v)return;view=v;sel=null;chord=false;chordT=null;tabSel=null;tabEdit=false;document.body.classList.toggle('tab',v==='g');document.body.classList.toggle('h',v==='h');draw();ui()}
+$('#vN').onclick=()=>setView('n');$('#vG').onclick=()=>setView('g');$('#vH').onclick=()=>setView('h');
 $('#tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-tm]');if(!b)return;tabMode=b.dataset.tm;tabSel=null;draw()});
 $('#tabEd').onclick=()=>{tabEdit=!tabEdit;uiTab();if(tabEdit)toast('Değiştirmek istediğin rakama dokun')};
 function uiTab(){
-  $('#vN').setAttribute('aria-pressed',view==='n');$('#vG').setAttribute('aria-pressed',view==='g');$('#tabbar').hidden=view!=='g';
+  $('#vN').setAttribute('aria-pressed',view==='n');$('#vG').setAttribute('aria-pressed',view==='g');$('#vH').setAttribute('aria-pressed',view==='h');$('#tabbar').hidden=view==='n';
   document.querySelectorAll('[data-tm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tm===tabMode));
-  $('#tabEd').setAttribute('aria-pressed',tabEdit);$('#tabEd').textContent=tabEdit?'Düzenleme açık':'Düzenle';
-  const i=tabInfo;$('#tabHint').textContent=view!=='g'?'':!i||!i.count?'Bu elde henüz nota yok. Önce “Piyano notası” ekranında yaz.':tabEdit?'Yanlış rakama dokun, doğru teli seç. Bitince “Düzenleme açık”a tekrar dokun.':(i.dropped?i.dropped+' nota gitarda aynı anda çalınamadığı için çıkarıldı. ':'')+'Tab, piyano notasından kendiliğinden çıkar. Hata görürsen “Düzenle”.'}
+  $('#tabEd').setAttribute('aria-pressed',tabEdit);$('#tabEd').textContent=tabEdit?'Bitti':'Tabı düzenle';
+  const i=tabInfo;$('#tabHint').textContent=view==='n'?'':!i||!i.count?'Bu elde henüz nota yok. Önce “Nota” ekranında yaz.':tabEdit?'Yanlış rakama dokun; doğru teli seç ya da rakamı elle yaz. Bitince “Bitti”.':(i.dropped?i.dropped+' nota gitarda aynı anda çalınamadığı için çıkarıldı. ':'')+'Tab, piyano notasından kendiliğinden çıkar. Hata görürsen “Düzenle”.'}
 
 /* ---------- menü ---------- */
 const standalone=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -629,12 +749,13 @@ const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='M
 $('#menuB').onclick=()=>{dlg('Menü',`<div class="grid2">
 <button class="btn pri" data-a="new">Yeni parça</button><button class="btn" data-a="save">Kaydet</button>
 <button class="btn" data-a="list">Parçalarım</button><button class="btn" data-a="set">Ton, ölçü, tempo</button>
-<button class="btn" data-a="tr">Transpoze et</button><button class="btn" data-a="rep">Tekrar işareti</button>
+<button class="btn" data-a="tr">Transpoze et</button><button class="btn" data-a="rep">Tekrar, dolap, bitiş</button>
+<button class="btn" data-a="ly">Sözleri yaz</button>
 <button class="btn" data-a="open">Nota dosyası aç</button><button class="btn" data-a="help">Nasıl kullanılır</button>
 ${standalone()?'':'<button class="btn" data-a="inst">Uygulama olarak yükle</button>'}</div>
 <p class="note">Yazdıkların bu telefonda kendiliğinden saklanır. “Kaydet” parçayı “Parçalarım” listesine ekler.</p>`);
   $('#dB').onclick=e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;
-    if(k==='tr')showTranspose();else if(k==='rep')showRepeats();else if(k==='new')showNew();else if(k==='save'){saveCur();close()}else if(k==='list')showList();else if(k==='set')showSettings();else if(k==='open'){close();$('#fileIn').click()}else if(k==='help')showHelp();else if(k==='inst')showInstall()}};
+    if(k==='tr')showTranspose();else if(k==='ly')showLyrics();else if(k==='rep')showRepeats();else if(k==='new')showNew();else if(k==='save'){saveCur();close()}else if(k==='list')showList();else if(k==='set')showSettings();else if(k==='open'){close();$('#fileIn').click()}else if(k==='help')showHelp();else if(k==='inst')showInstall()}};
 
 /* ---------- fotoğraf ---------- */
 const IMGK='pianoNota.img';let zoom=1,imgData=null;
