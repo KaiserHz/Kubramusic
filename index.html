@@ -168,6 +168,7 @@ body.h .dock .g,body.h .kbw{display:none}body.h .dock{padding-top:8px}
 .note{font-size:14px;color:var(--mut);margin:6px 0}
 .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}
 .grid3 .btn{padding:0 8px;font-size:14px}
+.mw[hidden]{display:none}
 .mw{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
 .chq{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin:8px 0 12px}.chq .btn{padding:0 4px}
 .ck{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}.ck input{width:22px;height:22px;accent-color:var(--felt)}
@@ -195,7 +196,12 @@ const KEYS=[{id:'C',pc:0,n:'Do majör / La minör (işaretsiz)',a:{}},
  {id:'F',pc:5,n:'Fa majör / Re minör (1♭)',a:{b:-1}},{id:'Bb',pc:10,n:'Si♭ majör / Sol minör (2♭)',a:{b:-1,e:-1}},{id:'Eb',pc:3,n:'Mi♭ majör / Do minör (3♭)',a:{b:-1,e:-1,a:-1}},
  {id:'Ab',pc:8,n:'La♭ majör / Fa minör (4♭)',a:{b:-1,e:-1,a:-1,d:-1}},{id:'Db',pc:1,n:'Re♭ majör / Si♭ minör (5♭)',a:{b:-1,e:-1,a:-1,d:-1,g:-1}}];
 const DUR={w:4,h:2,q:1,'8':.5,'16':.25},DN={w:'Birlik',h:'İkilik',q:'Dörtlük','8':'Sekizlik','16':'16’lık'};
-const REST={'4/4':['w',0],'3/4':['h',1],'2/4':['h',0],'6/8':['h',1]};
+/* ölçü: hazır listeden ya da elle (1–16 / 2,4,8,16) */
+const TIMES=['4/4','3/4','2/4','2/2','6/8','9/8','12/8','3/8','5/8','7/8','10/8','5/4','6/4'];
+const validTime=t=>{const m=/^(\d{1,2})\/(2|4|8|16)$/.exec(String(t||''));return!!m&&+m[1]>=1&&+m[1]<=16};
+const compound=()=>{const[n,d]=P.time.split('/').map(Number);return d===8&&n%3===0&&n>3};
+const tempoTxt=()=>'Tempo: '+(compound()?'noktalı dörtlük = ':'dörtlük = ')+P.tempo;
+function restsFor(b){const r=[];for(const[d,dot,v]of[['w',0,4],['h',1,3],['h',0,2],['q',1,1.5],['q',0,1],['8',1,.75],['8',0,.5],['16',0,.25]])while(b>=v-1e-6){r.push([d,dot]);b-=v}return r}
 const ACC='#c8102e',LS='pianoNota.v1';
 const nb=n=>DUR[n.d]*(n.dot?1.5:1);
 const sample=()=>{const q=(m,d='q',dot=0)=>({d,dot,r:false,k:[].concat(m),tie:false});return{id:'ornek',title:'Neşeye Övgü',key:'C',time:'4/4',tempo:96,minM:4,
@@ -297,7 +303,7 @@ function render(host,o){
       if(o.edit&&c===0){bands.push({st:'t',yc:ts.getYForLine(2)});if(bs)bands.push({st:'b',yc:bs.getYForLine(2)})}
       const mk=(st,list,idxs,stave)=>{
         const clef=st==='t'?'treble':'bass',rk=st==='t'?'b/4':'d/3';
-        if(!idxs.length){const[d,dot]=REST[P.time];const n=new VF.StaveNote({clef,keys:[rk],duration:d+(dot?'d':'')+'r'});if(dot)VF.Dot.buildAndAttach([n],{all:true});if(o.edit)n.setStyle({fillStyle:'#c4c4c4',strokeStyle:'#c4c4c4'});return{arr:[n],real:[],beats:DUR[d]*(dot?1.5:1)}}
+        if(!idxs.length){const arr=[];let beats=0;for(const[d,dot]of restsFor(ml)){const n=new VF.StaveNote({clef,keys:[rk],duration:d+(dot?'d':'')+'r'});if(dot)VF.Dot.buildAndAttach([n],{all:true});if(o.edit)n.setStyle({fillStyle:'#c4c4c4',strokeStyle:'#c4c4c4'});arr.push(n);beats+=DUR[d]*(dot?1.5:1)}return{arr,real:[],beats}}
         let beats=0;const arr=[],real=[];
         idxs.forEach(i=>{const n=list[i];beats+=nb(n);let keys,acc=[];
           if(n.r)keys=[rk];else{const sp=[...n.k].sort((a,b)=>a-b).map(q=>spell(q,P.key));keys=sp.map(s=>L[s.i]+'/'+s.o);acc=sp.map(s=>s.a)}
@@ -339,7 +345,7 @@ function render(host,o){
     try{if(b&&b.row===a.row)new VF.StaveTie({first_note:a.v,last_note:b.v,first_indices:fi,last_indices:li}).setContext(ctx).draw();
       else{new VF.StaveTie({first_note:a.v,first_indices:fi,last_indices:fi}).setContext(ctx).draw();if(b)new VF.StaveTie({last_note:b.v,first_indices:li,last_indices:li}).setContext(ctx).draw()}}catch(e){}})}
   const svg=host.querySelector('svg');
-  if(o.title)addTitle(svg,W,x0,(o.tab?'Gitar tabı · '+TMN[o.mode]+' · ':'')+'Tempo: '+P.tempo);
+  if(o.title)addTitle(svg,W,x0,(o.tab?'Gitar tabı · '+TMN[o.mode]+' · ':'')+tempoTxt());
   return{svg,W,H,top,RH,count:ev?ev.length:0,dropped:ev?ev.reduce((a,e)=>a+(e.dropped?e.dropped.length:0),0):0};
 }
 
@@ -394,7 +400,7 @@ function renderTab(host,o){
       new VF.Formatter().joinVoices([v]).format([v],Math.max(40,w-(stv.getNoteStartX()-x)-10));v.draw(ctx,stv);
       if(o.edit)mine.forEach(([ei,n])=>tabHits.push({e:ev[ei],x:n.getAbsoluteX(),y1:stv.getYForLine(0)-18,y2:stv.getYForLine(5)+18}));
       x+=w}}
-  const svg=host.querySelector('svg');if(o.title)addTitle(svg,W,x0,'Gitar tabı · '+TMN[o.mode]+' · Tempo: '+P.tempo);
+  const svg=host.querySelector('svg');if(o.title)addTitle(svg,W,x0,'Gitar tabı · '+TMN[o.mode]+' · '+tempoTxt());
   return{svg,W,H,top,RH,count:ev.length,dropped:ev.reduce((a,e)=>a+(e.dropped?e.dropped.length:0),0)}}
 function editEvent(start){
   const e=tabSolve(tabMode).find(z=>Math.abs(z.start-start)<1e-6);if(!e){close();return}tabSel=start;draw();
@@ -483,7 +489,7 @@ function tone(m,t,d,inst){if(!ac)return;inst=inst||'p';const s=src(m,inst),b=buf
   g.gain.setValueAtTime(inst==='g'?1.3:1,t);g.gain.setTargetAtTime(0,end,rel);n.start(t);n.stop(end+rel*6);oscs.push(n);n.onended=()=>{const k=oscs.indexOf(n);if(k>=0)oscs.splice(k,1)}}
 let warmed=false;function warm(){if(warmed)return;warmed=true;const ms=[...P.t,...P.b].flatMap(n=>n.r?[]:n.k);for(let m=48;m<=84;m+=3)ms.push(m);preload(ms,'p')}
 async function playAll(){
-  if(playing){stop();return}audio();const ml=mlen(),spb=60/P.tempo,ev=[],marks=[];let M,inst;
+  if(playing){stop();return}audio();const ml=mlen(),spb=60/P.tempo/(compound()?1.5:1),ev=[],marks=[];let M,inst;
   if(view==='g'){inst='g';const es=tabSolve(tabMode);const endB=es.length?es[es.length-1].start+es[es.length-1].len:0;M=Math.max(1,Math.ceil(endB/ml-1e-6));
     playOrder(M).forEach((mm,k)=>es.forEach(e=>{if(Math.floor(e.start/ml+1e-6)!==mm||!e.pos)return;const off=k*ml+e.start-mm*ml;
       e.pos.forEach(p=>ev.push({m:OPEN[p.str]+p.fret,at:off,d:e.len}));e.items.forEach(x=>marks.push({st:x.st,i:x.i,at:off}))}))}
@@ -597,8 +603,10 @@ const showHelp=()=>dlg('Nasıl kullanılır',`<ol>
 <li>Yazdıkların otomatik saklanır. <b>Gönder</b> ile resim veya PDF olarak WhatsApp’tan yolla.</li></ol>`);
 
 const showSettings=()=>{dlg('Ton, ölçü, tempo',`<label class="fld">Ton (donanım)<select id="sK">${KEYS.map(k=>`<option value="${k.id}"${k.id===P.key?' selected':''}>${k.n}</option>`).join('')}</select></label>
-<label class="fld">Ölçü<select id="sT">${['4/4','3/4','2/4','6/8'].map(t=>`<option${t===P.time?' selected':''}>${t}</option>`).join('')}</select></label>
-<label class="fld">Tempo (dakikada dörtlük): <b id="tv">${P.tempo}</b><input id="sP" type="range" min="40" max="200" step="2" value="${P.tempo}"></label>
+<label class="fld">Ölçü<select id="sT">${TIMES.map(t=>`<option${t===P.time?' selected':''}>${t}</option>`).join('')}<option value="x"${TIMES.includes(P.time)?'':' selected'}>Kendim yazayım…</option></select></label>
+<div class="mw" id="sX"${TIMES.includes(P.time)?' hidden':''}><label class="fld">Üst sayı (vuruş)<input id="sXn" type="number" inputmode="numeric" min="1" max="16" value="${P.time.split('/')[0]}"></label><label class="fld">Alt sayı<select id="sXd">${[2,4,8,16].map(d=>`<option${String(d)===P.time.split('/')[1]?' selected':''}>${d}</option>`).join('')}</select></label></div>
+<p class="note" style="margin-top:-6px">12/8, 9/8 ve 6/8’de tempo noktalı dörtlüğe göredir. Aksak ölçüler için “Kendim yazayım” ile 7/8, 9/8, 10/8 gibi her ölçüyü girebilirsin.</p>
+<label class="fld"><span><span id="tL">Tempo</span>: <b id="tv">${P.tempo}</b></span><input id="sP" type="range" min="40" max="200" step="2" value="${P.tempo}"></label>
 <label class="fld">En az ölçü sayısı<select id="sM">${[2,4,8,12,16].map(n=>`<option${n===(P.minM||4)?' selected':''}>${n}</option>`).join('')}</select></label>
 <label class="fld">Siyah tuşlar nasıl yazılsın<select id="sA"><option value="">Tona göre (otomatik)</option><option value="#"${P.acc==='#'?' selected':''}>Diyez ile (Do♯, Fa♯…)</option><option value="b"${P.acc==='b'?' selected':''}>Bemol ile (Re♭, Si♭…)</option></select></label>
 <label class="fld">Gitar tabı<select id="sG"><option value="0">Notalar piyanodaki gibi</option><option value="-12"${P.go===-12?' selected':''}>Gitar notası (bir oktav aşağı çalınır)</option></select></label>
@@ -606,7 +614,9 @@ const showSettings=()=>{dlg('Ton, ölçü, tempo',`<label class="fld">Ton (donan
 <label class="fld">Hazırlayan<input id="sBy" maxlength="60" value="${esc(P.by||'')}" placeholder="Örn. Notasyon: …"></label>
 <button class="btn pri" id="sOk">Uygula</button>`);
   $('#sP').oninput=e=>$('#tv').textContent=e.target.value;
-  $('#sOk').onclick=()=>{const k=$('#sK').value,t=$('#sT').value,p=+$('#sP').value,mm=+$('#sM').value;const a=$('#sA').value,g=+$('#sG').value,sb=$('#sSub').value.trim(),by=$('#sBy').value.trim();mut(()=>{P.key=k;P.time=t;P.tempo=p;P.minM=mm;P.acc=a;P.go=g;P.sub=sb;P.by=by});close()}};
+  const tl=()=>{const v=$('#sT').value==='x'?$('#sXn').value+'/'+$('#sXd').value:$('#sT').value,[n,d]=v.split('/').map(Number);$('#tL').textContent=d===8&&n%3===0&&n>3?'Tempo (dakikada noktalı dörtlük)':'Tempo (dakikada dörtlük)'};
+  $('#sT').onchange=()=>{$('#sX').hidden=$('#sT').value!=='x';tl()};$('#sXn').oninput=tl;$('#sXd').onchange=tl;tl();
+  $('#sOk').onclick=()=>{const k=$('#sK').value,t=$('#sT').value==='x'?(+$('#sXn').value)+'/'+$('#sXd').value:$('#sT').value;if(!validTime(t)){toast('Ölçü 1 ile 16 arasında olmalı');return}const p=+$('#sP').value,mm=+$('#sM').value;const a=$('#sA').value,g=+$('#sG').value,sb=$('#sSub').value.trim(),by=$('#sBy').value.trim();mut(()=>{P.key=k;P.time=t;P.tempo=p;P.minM=mm;P.acc=a;P.go=g;P.sub=sb;P.by=by});close()}};
 
 function saveCur(){const copy=JSON.parse(JSON.stringify(P));if(String(copy.id).startsWith('ornek')){copy.id='p'+Date.now();P.id=copy.id}
   const i=store.list.findIndex(x=>x.id===copy.id),rec={id:copy.id,title:copy.title||'Adsız parça',date:Date.now(),data:copy};
@@ -656,7 +666,7 @@ function cleanPiece(p){if(!Array.isArray(p.t)||!Array.isArray(p.b))throw 0;
   const str=(v,n)=>typeof v==='string'&&v.trim()?v.trim().slice(0,n):undefined,rng=a=>Array.isArray(a)?a.filter(r=>Number.isInteger(r.s)&&Number.isInteger(r.e)&&r.s>=1&&r.e>=r.s):[];
   const nt=n=>{const o={d:n.d,dot:n.dot?1:0,r:!!n.r,k:n.k.slice(),tie:!!n.tie};const ch=str(n.ch,10),ly=str(n.ly,20);if(ch)o.ch=ch;if(ly)o.ly=ly;
     if(n.gs&&typeof n.gs==='object'){const g={};for(const k in n.gs){const v=+n.gs[k];if(Number.isInteger(+k)&&v>=0&&v<=6)g[+k]=v}o.gs=g}return o};
-  return{id:'p'+Date.now(),title:str(p.title,60)||'Adsız parça',sub:str(p.sub,60)||'',by:str(p.by,60)||'',key:KEYS.some(k=>k.id===p.key)?p.key:'C',time:REST[p.time]?p.time:'4/4',
+  return{id:'p'+Date.now(),title:str(p.title,60)||'Adsız parça',sub:str(p.sub,60)||'',by:str(p.by,60)||'',key:KEYS.some(k=>k.id===p.key)?p.key:'C',time:validTime(p.time)?p.time:'4/4',
     tempo:Math.min(200,Math.max(40,+p.tempo||90)),minM:4,acc:p.acc==='#'||p.acc==='b'?p.acc:'',go:p.go===-12?-12:0,fin:p.fin!==false,
     reps:rng(p.reps).map(r=>({s:r.s,e:r.e})),voltas:rng(p.voltas).filter(v=>v.n===1||v.n===2).map(v=>({s:v.s,e:v.e,n:v.n})),t:p.t.map(nt),b:p.b.map(nt)}}
 $('#fileIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
